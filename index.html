@@ -4,7 +4,7 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2230%22%20height%3D%2230%22%20rx%3D%227%22%20fill%3D%22%23121212%22/%3E%3Crect%20x%3D%2213%22%20y%3D%223%22%20width%3D%226%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23fbbf24%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2218%22%20r%3D%2210%22%20fill%3D%22none%22%20stroke%3D%22%23fbbf24%22%20stroke-width%3D%222.6%22/%3E%3Cpath%20d%3D%22M16%2018V12%22%20stroke%3D%22%23fafafa%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M16%2018l4%202%22%20stroke%3D%22%23ef4444%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Lexical Precision Dictator - V66</title>
+    <title>Lexical Precision Dictator - V67</title>
     <style>
         :root { --grey: #94a3b8; --accent: #3b82f6; --bg: #050505; --card: #121212; --text: #fafafa; --yellow: #fbbf24; --red: #ef4444; --green: #10b981; }
         body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
@@ -388,7 +388,11 @@
         .controls.up > #voicePop { top: auto; bottom: calc(100% + 6px); }
         .vp-head { display: flex; align-items: center; gap: 8px; }
         .vp-head .vline { height: 16px; }
-        .vp-head .vlab { flex: 1; font-size: 11px; }
+        .vp-head .vlab { flex: 0 0 auto; min-width: 64px; font-size: 11px; }
+        .vtabs { flex: 1; display: flex; gap: 4px; }
+        .vtab { flex: none; height: 26px; padding: 0 12px; background: transparent; color: #8a8a8a; border: 1px solid transparent; border-radius: 6px; font-size: 11px; letter-spacing: 0.04em; }
+        .vtab:hover { color: #d4d4d4; }
+        .vtab.on { background: #1f1f1f; color: #fafafa; border-color: #3a3a3a; }
         .vdots { display: flex; gap: 10px; padding-right: 4px; }
         .vdot { flex: none; width: 16px; height: 16px; padding: 0; border: 0; border-radius: 50%; box-sizing: border-box; }
         .vdot.none { background: transparent; border: 2px solid #777; }
@@ -462,7 +466,7 @@
             </div>
             <div class="card"><div id="wpmHUD" class="hud-static">28</div><label>WPM Speed</label><input type="range" id="wpmInput" min="20" max="35" value="28"></div>
             <div class="card"><div id="awlHUD" class="hud-static">6.0</div><label>Word Effort</label><input type="range" id="awlInput" min="5" max="7" step="0.25" value="6"></div>
-            <div class="pop" id="voicePop"><div class="vp-head"><i class="vline"></i><span class="vlab"></span><div class="vdots"></div></div><div class="vgrid"></div></div>
+            <div class="pop" id="voicePop"><div class="vp-head"><i class="vline"></i><span class="vlab"></span><div class="vtabs"><button class="vtab" data-g="female">Female</button><button class="vtab" data-g="male">Male</button></div><div class="vdots"></div></div><div class="vgrid"></div></div>
         </div>
         <div class="status-row">
             <div class="progress-container">
@@ -715,6 +719,15 @@
     let spkCol = Object.assign({ studio: SPK_DOTS.studio[0], male: SPK_DOTS.male[0], female: SPK_DOTS.female[0] }, store.get('lpd_spkcol', {}));
     let voiceList = [];                                         // [{ name, head, region, place }]
     let vk = null;                                              // speaker whose voice grid is open
+    let vtab = 'female';                                        // gender tab shown in the voice grid
+    const GENDER_F = 'Neerja Heera Zira Hazel Susan Catherine Linda Libby Maisie Sonia Ana Aria Ava Emma Jenny Michelle Natasha Clara Yan Emily Asilia Molly Ezinne Rosa Luna Leah Imani'.split(' ');
+    const GENDER_M = 'Prabhat Ravi David Mark George Sean James Richard Ryan Thomas Andrew Brian Christopher Eric Guy Roger Steffan William Liam Sam Connor Chilemba Mitchell Abeo Wayne Luke Elimu'.split(' ');
+    function genderOf(head, name) {                             // '' = not known: the voice shows in both tabs
+        const first = head.split(' ')[0];
+        if (GENDER_F.includes(first) || /female/i.test(name)) return 'female';
+        if (GENDER_M.includes(first) || /\bmale/i.test(name)) return 'male';
+        return '';
+    }
     function applySpkCols() {
         SPK.forEach(k => {
             const c = spkCol[k];
@@ -736,7 +749,8 @@
             const cut = v.name.indexOf(' - ');
             const region = cut < 0 ? v.lang : v.name.slice(cut + 3).trim();
             const place = (region.match(/\(([^)]+)\)/) || [, region])[1];
-            return { name: v.name, head: voiceHead(v.name), region, place };
+            const head = voiceHead(v.name);
+            return { name: v.name, head, region, place, g: genderOf(head, v.name) };
         }).sort((a, b) => rank(a.place) - rank(b.place) || a.place.localeCompare(b.place) || a.head.localeCompare(b.head));
         renderVoiceCard(); if (vk) renderVoicePop();
     }
@@ -757,13 +771,17 @@
         p.style.setProperty('--col', `var(--c-${vk})`); p.style.setProperty('--ink', `var(--i-${vk})`);
         p.querySelector('.vlab').textContent = vk;
         p.querySelector('.vdots').innerHTML = SPK_DOTS[vk].map(c => `<button class="vdot${c === 'none' ? ' none' : ''}${spkCol[vk] === c ? ' on' : ''}" data-c="${c}" aria-label="${c === 'none' ? 'No line' : c}"${c === 'none' ? '' : ` style="background:${c}"`}></button>`).join('');
+        p.querySelectorAll('.vtab').forEach(b => b.classList.toggle('on', b.dataset.g === vtab));
         const cur = voiceFor(vk);
         p.querySelector('.vgrid').innerHTML = voiceList.length
-            ? voiceList.map(o => `<button class="vt${o.name === cur ? ' on' : ''}" data-v="${esc(o.name)}"><b>${esc(o.head)}</b><span>${esc(o.region)}</span></button>`).join('')
+            ? voiceList.filter(o => !o.g || o.g === vtab).map(o => `<button class="vt${o.name === cur ? ' on' : ''}" data-v="${esc(o.name)}"><b>${esc(o.head)}</b><span>${esc(o.region)}</span></button>`).join('')
             : '<div class="nmsg">No voices found</div>';
     }
     function openVoicePop(k) {
-        closePops(); vk = k; renderVoicePop();
+        closePops(); vk = k;
+        const cur = voiceList.find(o => o.name === voiceFor(k));
+        vtab = (cur && cur.g) || (k === 'male' ? 'male' : 'female');
+        renderVoicePop();
         const c = document.querySelector('.controls'), r = c.getBoundingClientRect();
         c.classList.toggle('up', !isPhone && r.top + r.height / 2 > innerHeight / 2);
         $('voicePop').classList.add('open');
@@ -783,6 +801,8 @@
     });
     // a voice reads the active phrase if there is text, else a sample sentence
     $('voicePop').addEventListener('click', (e) => {
+        const g = e.target.closest('.vtab');
+        if (g) { vtab = g.dataset.g; renderVoicePop(); return; }
         const d = e.target.closest('.vdot');
         if (d) { spkCol[vk] = d.dataset.c; store.set('lpd_spkcol', spkCol); applySpkCols(); renderVoicePop(); return; }
         const t = e.target.closest('.vt'); if (!t) return;
