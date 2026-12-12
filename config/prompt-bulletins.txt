@@ -7,7 +7,8 @@ Below is a news bulletin: first its list of headlines, then its full script spli
    - First line: News N: <heading>   (N counts 1, 2, 3 …; always this exact prefix)
    - Then the news text, broken into phrases, one phrase per line.
 5. Phrases: about 4 to 8 words, never more than 10. Each must be a meaningful chunk. Never end a line on a, an, the, of, to, in, on, for, and, but, or, that, which. Never leave a single word alone on a line. Keep names, titles, numbers and dates together on one line. Prefer breaking at commas and clause boundaries.
-6. The text must stay exactly as written: same words, same order, same spelling and punctuation. Do not add, drop, merge or correct anything. Keep correspondents' “ ” blocks and their sign-offs exactly as they are, and keep lead-ins such as "More from our correspondent:" as their own line.
-7. Before finishing, check that every unit appears exactly once and no sentence is missing.
-8. Output only the result, with one blank line between news. Do not print the unit numbers [n]. No commentary. Do not use "/" anywhere.
-9. i prefer the output to be in a text block
+6. The text must stay exactly as written: same words, same order, same spelling and punctuation. Do not add, drop, merge or correct anything (the speaker markers of rule 7 are the only additions). Keep correspondents' “ ” blocks and their sign-offs exactly as they are, and keep lead-ins such as "More from our correspondent:" as their own line.
+7. Mark who is speaking with a marker on its own line: [[STUDIO]] for the newsreader, [[MALE]] or [[FEMALE]] for a correspondent. Put [[STUDIO]] on the line right after the heading of every news. When a correspondent's report begins, put [[MALE]] or [[FEMALE]] on the line before its first phrase; a lead-in such as "More from our correspondent:" stays above the marker, with the studio. Decide male or female from the correspondent's name in the sign-off at the end of the report, choosing the more probable gender; if the name gives no hint, use [[MALE]]. If the studio speaks again after the report in the same news, put [[STUDIO]] before that text. Never put a blank line before or after a marker.
+8. Before finishing, check that every unit appears exactly once and no sentence is missing.
+9. Output only the result, with one blank line between news. Do not print the unit numbers [n]. No commentary. Do not use "/" anywhere.
+10. i prefer the output to be in a text block

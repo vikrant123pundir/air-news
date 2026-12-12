@@ -4,7 +4,7 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2230%22%20height%3D%2230%22%20rx%3D%227%22%20fill%3D%22%23121212%22/%3E%3Crect%20x%3D%2213%22%20y%3D%223%22%20width%3D%226%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23fbbf24%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2218%22%20r%3D%2210%22%20fill%3D%22none%22%20stroke%3D%22%23fbbf24%22%20stroke-width%3D%222.6%22/%3E%3Cpath%20d%3D%22M16%2018V12%22%20stroke%3D%22%23fafafa%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M16%2018l4%202%22%20stroke%3D%22%23ef4444%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Lexical Precision Dictator - V65</title>
+    <title>Lexical Precision Dictator - V66</title>
     <style>
         :root { --grey: #94a3b8; --accent: #3b82f6; --bg: #050505; --card: #121212; --text: #fafafa; --yellow: #fbbf24; --red: #ef4444; --green: #10b981; }
         body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
@@ -21,7 +21,6 @@
         .hud-static { font-size: 1.8rem; font-weight: 800; color: var(--accent); text-align: center; font-family: 'Monaco', monospace; line-height: 1; margin-top: 4px; }
 
         label { display: block; font-size: 0.55rem; color: #888; font-weight: 700; text-transform: uppercase; text-align: center; transition: color 0.2s; }
-        .label-bg-on { color: var(--red) !important; text-decoration: underline; text-underline-offset: 3px; }
 
         input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; cursor: pointer; margin-bottom: 4px; }
         input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 8px; background: #222; border-radius: 4px; border: 1px solid #333; }
@@ -106,17 +105,6 @@
         .sep { width: 1px; background: #2a2a2a; margin: 0 4px; align-self: stretch; }
         .chip.bul.on { color: var(--yellow); border-color: var(--yellow); background: rgba(251,191,36,0.12); }
 
-        .rx { font-family: 'Monaco', monospace; font-weight: 800; font-size: 0.9rem; letter-spacing: -1px; }
-        #rulesPop { width: min(560px, 94vw); }
-        .rrow { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
-        .rtog { flex: 0 0 26px; height: 26px; padding: 0; border-radius: 13px; background: #1a1a1a; border: 1px solid #333; display: flex; align-items: center; justify-content: center; }
-        .rtog::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #555; }
-        .rtog.on { background: rgba(59,130,246,0.25); border-color: var(--accent); }
-        .rtog.on::after { background: var(--accent); }
-        .rrow input { flex: 1; min-width: 0; background: var(--card); border: 1px solid #333; border-radius: 6px; color: #ddd; padding: 6px 8px; font-family: 'Monaco', monospace; font-size: 0.72rem; outline: none; box-sizing: border-box; }
-        .rrow input:focus { border-color: var(--accent); }
-        .rrow input.bad { border-color: var(--red); color: var(--red); }
-        .rrow.off input { opacity: 0.4; }
         .analysis-dock { flex-grow: 1; overflow-y: auto; padding: 15px; background: #050505; scroll-behavior: smooth; }
         .analysis-table { width: 100%; max-width: 900px; margin: 0 auto; border-collapse: collapse; }
         .analysis-table tr { cursor: pointer; transition: background 0.2s; }
@@ -125,7 +113,7 @@
         .phrase-cell { color: var(--green); font-size: 1.1rem; line-height: 1.5; }
         body.hide-list .analysis-dock { visibility: hidden; }
         .time-cell { color: var(--yellow); text-align: right; font-family: monospace; width: 95px; font-size: 0.95rem; }
-        .active-row { background: rgba(59, 130, 246, 0.25) !important; border-left: 5px solid var(--accent); }
+        .active-row { background: rgba(59, 130, 246, 0.25) !important; }
         /* ---- PHONE: applied on touch screens (pointer: coarse) ---- */
         .paste-btn, .nav, .pop-head { display: none; }
         #trashBtn { position: relative; overflow: hidden; }
@@ -157,33 +145,20 @@
         body.phone #gearBtn { grid-area: gear; }
         body.phone #pasteBtn { grid-area: paste; display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(59,130,246,0.14); color: var(--accent); border: 1px solid var(--accent); }
         body.phone #newsBtn { grid-area: news; }
-        body.phone #rulesBtn { grid-area: rules; }
         body.phone #trashBtn { grid-area: trash; }
         body.phone svg.ic { width: 22px; height: 22px; }
 
         body.phone:not(.live) #pauseBtn, body.phone.live #startBtn { display: none; }
         body.phone:not(.live) .display-box, body.phone:not(.live) .nav { display: none; }
         body.phone.live .nav { display: flex; }
-        body.phone.live #textInput, body.phone.live .controls, body.phone.live #pasteBtn, body.phone.live #newsBtn, body.phone.live #rulesBtn, body.phone.live #trashBtn { display: none; }
+        body.phone.live #textInput, body.phone.live .controls, body.phone.live #pasteBtn, body.phone.live #newsBtn, body.phone.live #trashBtn { display: none; }
 
         /* ---- phone menus: small sheets / cards, News full screen ---- */
         @keyframes syncpulse { from { opacity: 0.25; } to { opacity: 1; } }
         body.phone #backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.66); z-index: 450; }
         body.phone.pop-open #backdrop { display: block; }
-        body.phone #gearPop, body.phone #rulesPop, body.phone #newsPop { position: fixed; z-index: 500; width: auto; max-height: none !important; box-sizing: border-box; }
+        body.phone #gearPop, body.phone #newsPop { position: fixed; z-index: 500; width: auto; max-height: none !important; box-sizing: border-box; }
         body.phone #newsPop { top: 8px; left: 8px; right: 8px; bottom: 8px; }
-        body.phone .rrow { display: grid; grid-template-columns: 52px minmax(0, 1fr) 44px; gap: 8px; align-items: center; background: #121212; border: 1px solid #262626; border-radius: 10px; padding: 10px; margin-bottom: 12px; }
-        body.phone .rtog { width: 52px; height: 30px; flex: none; border-radius: 15px; padding: 0 3px; justify-content: flex-start; grid-column: 1; grid-row: 1; }
-        body.phone .rtog::after { width: 22px; height: 22px; }
-        body.phone .rtog.on { justify-content: flex-end; }
-        body.phone .rrow input { height: 44px; font-size: 0.85rem; }
-        body.phone .rfind { grid-column: 2; grid-row: 1; }
-        body.phone .rrep { grid-column: 2; grid-row: 2; }
-        body.phone .rdel { grid-column: 3; grid-row: 1; width: 44px; height: 44px; justify-content: center; font-size: 1.3rem; padding: 0; }
-        body.phone .rule-add { display: none; }
-        body.phone .rules-head { display: flex; align-items: center; gap: 8px; }
-        body.phone .rt { flex: 1; font-size: 1.3rem; color: #e5e5e5; }
-        body.phone .addp { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; height: 48px; padding: 0 14px; background: rgba(59,130,246,0.14); color: var(--accent); border: 1px solid var(--accent); border-radius: 8px; font-size: 0.75rem; }
         body.phone .pop-head { display: flex; justify-content: flex-end; position: sticky; top: 0; z-index: 2; background: #0c0c0c; padding-bottom: 8px; }
         body.phone #newsPop .pop-head { display: contents; }
         body.phone #copyText { display: flex; align-items: center; justify-content: center; grid-area: txt; justify-self: end; align-self: start; margin: 8px; width: 44px; height: 44px; padding: 0; z-index: 2; background: #0c0c0c; color: var(--accent); border: 1px solid var(--accent); border-radius: 8px; }
@@ -203,9 +178,8 @@
         body.phone #newsPop #newsRetry svg { width: 22px !important; height: 22px !important; }
         body.phone #newsPop #newsCopy { width: auto !important; flex: none !important; padding: 0; display: flex; align-items: center; justify-content: center; }
         @media (orientation: portrait) {
-            body.phone #gearPop, body.phone #rulesPop { left: 8px; right: 8px; bottom: 8px; top: auto; border-radius: 16px; padding: 22px 12px 12px; overflow-y: auto; max-height: calc(100dvh - 16px) !important; box-shadow: 0 -8px 40px rgba(0,0,0,0.6); }
-            body.phone #gearPop::before, body.phone #rulesPop::before { content: ''; position: absolute; top: 8px; left: 50%; margin-left: -18px; width: 36px; height: 4px; border-radius: 2px; background: #444; }
-            body.phone .rarrow { display: none; }
+            body.phone #gearPop { left: 8px; right: 8px; bottom: 8px; top: auto; border-radius: 16px; padding: 22px 12px 12px; overflow-y: auto; max-height: calc(100dvh - 16px) !important; box-shadow: 0 -8px 40px rgba(0,0,0,0.6); }
+            body.phone #gearPop::before { content: ''; position: absolute; top: 8px; left: 50%; margin-left: -18px; width: 36px; height: 4px; border-radius: 2px; background: #444; }
             body.phone #newsPop.open { grid-template-rows: 28px minmax(0, 1fr) auto 44px 56px; }
             body.phone #newsPop #pubStamp { grid-column: 1 / span 5; grid-row: 1; justify-self: start; align-self: center; }
             body.phone #newsPop #newsCount { grid-column: 6 / span 4; grid-row: 1; justify-self: end; align-self: center; }
@@ -223,12 +197,7 @@
             body.phone #newsPop #newsCopy svg { width: 26px; height: 26px; }
         }
         @media (orientation: landscape) {
-            body.phone #gearPop, body.phone #rulesPop { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(640px, calc(100vw - 16px)); max-height: calc(100dvh - 16px) !important; overflow-y: auto; border-radius: 14px; padding: 12px; }
-            body.phone #rulesPop { width: min(720px, calc(100vw - 16px)); }
-            body.phone .rrow { display: flex; padding: 8px 10px; margin-bottom: 8px; }
-            body.phone .rfind { flex: 1.3; }
-            body.phone .rrep { flex: 1; }
-            body.phone .rarrow { display: block; flex: 0 0 22px; text-align: center; color: #777; }
+            body.phone #gearPop { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(640px, calc(100vw - 16px)); max-height: calc(100dvh - 16px) !important; overflow-y: auto; border-radius: 14px; padding: 12px; }
             body.phone #newsPop.open { grid-template-rows: 44px 40px minmax(0, 1fr); gap: 8px; }
             body.phone #newsPop #newsChips { grid-column: 1 / span 11; grid-row: 1; display: flex; flex-wrap: nowrap; }
             body.phone #newsPop .chip { height: 44px; padding: 0 10px; font-size: 0.68rem; }
@@ -247,19 +216,19 @@
 
         @media (orientation: landscape) {
             body.phone .wrapper { grid-template-columns: minmax(0, 1fr) 52px 52px 52px minmax(0, 1.1fr) 48px; grid-template-rows: 48px minmax(0, 1fr) 48px;
-                grid-template-areas: "go stop stop stop prog gear" "txt txt txt txt ctl ctl" "paste news rules trash ctl ctl"; }
+                grid-template-areas: "go stop stop stop prog gear" "txt txt txt txt ctl ctl" "paste news news trash ctl ctl"; }
             body.phone.live .wrapper { grid-template-rows: 48px minmax(0, 1fr) 56px;
                 grid-template-areas: "go stop stop stop prog gear" "disp disp disp disp disp disp" "nav nav nav nav nav nav"; }
         }
         @media (orientation: portrait) {
             body.phone .wrapper { grid-template-columns: minmax(0, 1fr) 52px 52px 52px; grid-template-rows: 48px 40px minmax(0, 1fr) 48px auto;
-                grid-template-areas: "go stop stop gear" "prog prog prog prog" "txt txt txt txt" "paste news rules trash" "ctl ctl ctl ctl"; }
+                grid-template-areas: "go stop stop gear" "prog prog prog prog" "txt txt txt txt" "paste news news trash" "ctl ctl ctl ctl"; }
             body.phone.live .wrapper { grid-template-rows: 48px 40px minmax(0, 1fr) auto;
                 grid-template-areas: "go stop stop gear" "prog prog prog prog" "disp disp disp disp" "nav nav nav nav"; }
             body.phone .controls .card { min-height: 72px; flex: 0 0 auto; }
         }
         /* ---- settings: one list ---- */
-        .pop-close, .addp, .rarrow, .copy-ov, #backdrop { display: none; }
+        .pop-close, .copy-ov, #backdrop { display: none; }
         #gearPop { width: 396px; padding: 14px; overscroll-behavior: contain; }
         #gearPop.open { display: flex; flex-direction: column; gap: 12px; }
         .srow { display: flex; align-items: center; gap: 8px; min-height: 40px; }
@@ -404,6 +373,43 @@
         .ochip.before::before, .ochip.after::after { content: ''; position: absolute; top: 3px; bottom: 3px; width: 3px; border-radius: 2px; background: var(--accent); }
         .ochip.before::before { left: -4px; } .ochip.after::after { right: -4px; }
         body.phone .layout-row, body.phone #viewBtn { display: none !important; }
+        /* ---- voices: studio, male, female ---- */
+        .controls { position: relative; }
+        #voiceCard { padding: 5px 6px; justify-content: center; gap: 2px; }
+        .vrow { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; height: 21px; padding: 0 6px 0 2px; background: transparent; border: 1px solid transparent; border-radius: 4px; text-transform: none; text-align: left; }
+        .vrow:hover { background: #181818; }
+        .vrow.on { background: #1a1a1a; border-color: var(--ink); }
+        .vline { flex: 0 0 4px; height: 15px; border-radius: 2px; background: var(--col); }
+        .vlab { flex: 0 0 48px; font: 700 9px 'Inter', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink); }
+        .vname { flex: 1; min-width: 0; font: 700 11px 'Inter', sans-serif; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .vrow svg { width: 10px; height: 10px; fill: none; stroke: #777; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+        #voicePop { left: 0; right: 0; width: auto; max-height: none; overflow: visible; }
+        #voicePop.open { display: flex; flex-direction: column; gap: 8px; }
+        .controls.up > #voicePop { top: auto; bottom: calc(100% + 6px); }
+        .vp-head { display: flex; align-items: center; gap: 8px; }
+        .vp-head .vline { height: 16px; }
+        .vp-head .vlab { flex: 1; font-size: 11px; }
+        .vdots { display: flex; gap: 10px; padding-right: 4px; }
+        .vdot { flex: none; width: 16px; height: 16px; padding: 0; border: 0; border-radius: 50%; box-sizing: border-box; }
+        .vdot.none { background: transparent; border: 2px solid #777; }
+        .vdot.on { box-shadow: 0 0 0 2px #0c0c0c, 0 0 0 4px #e5e5e5; }
+        .vgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+        .vt { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 4px 8px; background: #121212; border: 1px solid #262626; border-radius: 6px; text-transform: none; text-align: left; }
+        .vt b { max-width: 100%; font: 700 12px 'Inter', sans-serif; color: #d4d4d4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .vt span { max-width: 100%; font: 500 10px 'Inter', sans-serif; color: #8a8a8a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .vt:hover { border-color: #3a3a3a; }
+        .vt.on { background: #1a1a1a; border-color: var(--ink); }
+        .vt.on b { color: var(--ink); }
+        .tog .ic { width: 14px; height: 14px; margin-right: 5px; }
+        /* speaker lines: one unbroken line = one person speaking */
+        .phrase-cell { position: relative; padding-left: 16px !important; }
+        .spk { position: absolute; left: 0; top: 0; bottom: -1px; width: 5px; }
+        .spk.t { top: 3px; }
+        .spk.b { bottom: 0; }
+        tr.ngap { cursor: default; }
+        tr.ngap td { height: 14px; padding: 0; border-bottom: 0; }
+        #spkEdge { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; border-radius: 11px 0 0 11px; background: transparent; pointer-events: none; }
+        body.no-spk .spk, body.no-spk #spkEdge { display: none; }
     </style>
 </head>
 <body>
@@ -440,6 +446,7 @@
         <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="7" y1="12" x2="17" y2="12"/></symbol>
         <symbol id="i-up" viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></symbol>
         <symbol id="i-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+        <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></symbol>
         <symbol id="i-bar" viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" rx="3"/><rect x="2" y="9" width="12" height="6" rx="3" fill="currentColor"/></symbol>
     </defs>
 </svg>
@@ -448,12 +455,14 @@
     <div class="wrapper">
         <textarea id="textInput" placeholder="Paste phrases here..."></textarea>
         <div class="controls">
-            <div class="card" id="voiceEngineCard" style="height:75px;">
-                <label id="voiceEngineLabel" title="Engine Wake Audio Status">Voice Engine</label>
-                <select id="voiceSelect"></select>
+            <div class="card" id="voiceCard">
+                <button class="vrow" data-k="studio" style="--col:var(--c-studio);--ink:var(--i-studio)"><i class="vline"></i><span class="vlab">studio</span><span class="vname"></span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <button class="vrow" data-k="male" style="--col:var(--c-male);--ink:var(--i-male)"><i class="vline"></i><span class="vlab">male</span><span class="vname"></span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <button class="vrow" data-k="female" style="--col:var(--c-female);--ink:var(--i-female)"><i class="vline"></i><span class="vlab">female</span><span class="vname"></span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
             </div>
             <div class="card"><div id="wpmHUD" class="hud-static">28</div><label>WPM Speed</label><input type="range" id="wpmInput" min="20" max="35" value="28"></div>
             <div class="card"><div id="awlHUD" class="hud-static">6.0</div><label>Word Effort</label><input type="range" id="awlInput" min="5" max="7" step="0.25" value="6"></div>
+            <div class="pop" id="voicePop"><div class="vp-head"><i class="vline"></i><span class="vlab"></span><div class="vdots"></div></div><div class="vgrid"></div></div>
         </div>
         <div class="status-row">
             <div class="progress-container">
@@ -467,6 +476,7 @@
             </div>
         </div>
         <div class="display-box">
+            <div id="spkEdge"></div>
             <div class="led-slot" id="ledSlot">
                 <div id="statusLed" class="status-led"></div>
                 <div class="led-legend"><div class="lg2">
@@ -499,7 +509,6 @@
             <button class="copy-ov" id="copyText" aria-label="Copy text"><svg class="ic"><use href="#i-copy"/></svg></button>
             <button class="paste-btn" id="pasteBtn"><svg class="ic"><use href="#i-paste"/></svg><span id="pasteLbl">Paste</span></button>
             <button class="icon-btn" id="newsBtn" title="AIR news"><svg class="ic"><use href="#i-news"/></svg></button>
-            <button class="icon-btn" id="rulesBtn" title="Find & replace rules"><span class="rx">.*</span></button>
             <button class="icon-btn" id="viewBtn" title="List / raw text"><svg class="ic"><use href="#i-list"/></svg></button>
             <button class="icon-btn" id="gearBtn" title="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
             <button class="icon-btn" id="trashBtn" title="Clear all (Ctrl+Z restores)"><svg class="ic"><use href="#i-trash"/></svg></button>
@@ -521,6 +530,7 @@
                     <button class="tog" id="togTime" title="Hide the number">Time</button>
                     <button class="tog" id="togList" title="Hide the phrase list">List</button>
                     <button class="tog" id="togBar" title="Hide the bar">Bar</button>
+                    <button class="tog" id="togSpk"><svg class="ic"><use href="#i-mic"/></svg>Mic</button>
                     <button class="pop-close" aria-label="Close">&times;</button>
                 </div>
                 <div class="srow s2">
@@ -557,12 +567,6 @@
                     </div>
                     <div class="kgrid" id="keyGrid"></div>
                 </div>
-            </div>
-
-            <div class="pop" id="rulesPop">
-                <div class="pop-head rules-head"><span class="rx rt">.*</span><button class="addp" id="ruleAddP" aria-label="Add rule"><svg class="ic"><use href="#i-plus"/></svg>Add</button><button class="pop-close" aria-label="Close">&times;</button></div>
-                <div id="ruleList"></div>
-                <div class="pop-row rule-add" style="margin:6px 0 0;"><button class="mini" id="ruleAdd" title="Add rule">+</button></div>
             </div>
 
             <div class="pop" id="newsPop">
@@ -629,9 +633,7 @@
     function setEngineState(isActive) {
         initAudioEngine();
         if (gainNode && audioCtx) gainNode.gain.setTargetAtTime(isActive ? 0.01 : 0, audioCtx.currentTime, 0.015);
-        const label = $('voiceEngineLabel');
-        if (isActive) { label.classList.add('label-bg-on'); setLED('active'); }
-        else label.classList.remove('label-bg-on');
+        if (isActive) setLED('active');
     }
 
     // --- HUD ---
@@ -704,36 +706,105 @@
     function refreshBar() { if (ph.mode !== 'none' && phBar) { const f = lastF; showPhrase(phText, true); setBar(f); } }
     window.addEventListener('resize', refreshBar);
 
-    // --- VOICES ---
-    function initVoices() {
-        const select = $('voiceSelect');
-        const voices = synth.getVoices();
-        if (voices.length === 0) return;
-        select.innerHTML = '';
-        const savedVoice = localStorage.getItem('lpd_voice');
-        let selectedIndex = 0, stefanIndex = -1, googleUKIndex = -1;
-        const englishVoices = voices.filter(v => /^en/i.test(v.lang));
-        englishVoices.forEach((v, i) => {
-            const opt = document.createElement('option');
-            opt.value = v.name;
-            opt.textContent = v.name.replace("Microsoft ", "");
-            select.appendChild(opt);
-            if (savedVoice && v.name === savedVoice) selectedIndex = i;
-            if (v.name.includes("Stefan") && v.name.toLowerCase().includes("online")) stefanIndex = i;
-            if (v.name === "Google UK English Male") googleUKIndex = i;
+    // --- VOICES: studio, male, female ---
+    // [[STUDIO]] [[MALE]] [[FEMALE]] lines in the text switch the voice; Natural (online) voices only, the basic ones only when none is available
+    const SPK = ['studio', 'male', 'female'];
+    const SPK_DOTS = { studio: ['#737373', '#a3a3a3', 'none'], male: ['#0ea5e9', '#6366f1', '#14b8a6'], female: ['#ec4899', '#f472b6', '#fb7185'] };
+    const SAMPLE = { studio: 'Studio voice. This is Akashvani News.', male: 'Male correspondent. Shailesh Menon, Akashvani News, Prague.', female: 'Female correspondent. Nitika Gupta, Akashvani News, Delhi.' };
+    let voiceOf = Object.assign({ studio: localStorage.getItem('lpd_voice') || '', male: '', female: '' }, store.get('lpd_voices', {}));
+    let spkCol = Object.assign({ studio: SPK_DOTS.studio[0], male: SPK_DOTS.male[0], female: SPK_DOTS.female[0] }, store.get('lpd_spkcol', {}));
+    let voiceList = [];                                         // [{ name, head, region, place }]
+    let vk = null;                                              // speaker whose voice grid is open
+    function applySpkCols() {
+        SPK.forEach(k => {
+            const c = spkCol[k];
+            document.body.style.setProperty('--c-' + k, c === 'none' ? 'transparent' : c);
+            document.body.style.setProperty('--i-' + k, c === 'none' ? '#9a9a9a' : c);
         });
-        if (!savedVoice || !englishVoices.find(v => v.name === savedVoice)) {
-            if (stefanIndex !== -1) selectedIndex = stefanIndex;
-            else if (googleUKIndex !== -1) selectedIndex = googleUKIndex;
-        }
-        if (select.options.length > 0) {
-            select.selectedIndex = selectedIndex;
-            localStorage.setItem('lpd_voice', englishVoices[selectedIndex].name);
-        }
     }
+    function voiceHead(name) {
+        const cut = name.indexOf(' - ');
+        return (cut < 0 ? name : name.slice(0, cut)).replace(/^Microsoft\s+/, '').replace(/\s+Online\s+\(Natural\)/i, '').replace(/([a-z])([A-Z])/g, '$1 $2').trim();
+    }
+    function initVoices() {
+        const all = synth.getVoices().filter(v => /^en/i.test(v.lang));
+        if (!all.length) return;
+        const nat = all.filter(v => /\(Natural\)/i.test(v.name));
+        const ORDER = ['India', 'United Kingdom', 'United States'];
+        const rank = p => { const i = ORDER.indexOf(p); return i < 0 ? 9 : i; };
+        voiceList = (nat.length ? nat : all).map(v => {
+            const cut = v.name.indexOf(' - ');
+            const region = cut < 0 ? v.lang : v.name.slice(cut + 3).trim();
+            const place = (region.match(/\(([^)]+)\)/) || [, region])[1];
+            return { name: v.name, head: voiceHead(v.name), region, place };
+        }).sort((a, b) => rank(a.place) - rank(b.place) || a.place.localeCompare(b.place) || a.head.localeCompare(b.head));
+        renderVoiceCard(); if (vk) renderVoicePop();
+    }
+    // the saved voice if this browser has it, else a default (kept in memory only, so a voice that loads late is not overwritten)
+    function voiceFor(k) {
+        if (voiceList.some(o => o.name === voiceOf[k])) return voiceOf[k];
+        const find = (re, not) => (voiceList.find(o => re.test(o.name) && o.name !== not) || {}).name;
+        const first = voiceList.length ? voiceList[0].name : '';
+        if (k === 'male') return find(/Prabhat|Ravi|Ryan|Thomas|Guy|Andrew|Brian|David|Mark/i) || first;
+        if (k === 'studio') return find(/Neerja|Heera/i) || find(/Sonia|Libby|Aria|Jenny|Emma|Zira/i) || first;
+        return find(/Sonia|Libby|Aria|Jenny|Emma|Neerja|Zira|Heera/i, voiceFor('studio')) || first;
+    }
+    function renderVoiceCard() {
+        document.querySelectorAll('.vrow').forEach(b => { const n = voiceFor(b.dataset.k) || voiceOf[b.dataset.k]; b.querySelector('.vname').textContent = n ? voiceHead(n) : '—'; });
+    }
+    function renderVoicePop() {
+        const p = $('voicePop');
+        p.style.setProperty('--col', `var(--c-${vk})`); p.style.setProperty('--ink', `var(--i-${vk})`);
+        p.querySelector('.vlab').textContent = vk;
+        p.querySelector('.vdots').innerHTML = SPK_DOTS[vk].map(c => `<button class="vdot${c === 'none' ? ' none' : ''}${spkCol[vk] === c ? ' on' : ''}" data-c="${c}" aria-label="${c === 'none' ? 'No line' : c}"${c === 'none' ? '' : ` style="background:${c}"`}></button>`).join('');
+        const cur = voiceFor(vk);
+        p.querySelector('.vgrid').innerHTML = voiceList.length
+            ? voiceList.map(o => `<button class="vt${o.name === cur ? ' on' : ''}" data-v="${esc(o.name)}"><b>${esc(o.head)}</b><span>${esc(o.region)}</span></button>`).join('')
+            : '<div class="nmsg">No voices found</div>';
+    }
+    function openVoicePop(k) {
+        closePops(); vk = k; renderVoicePop();
+        const c = document.querySelector('.controls'), r = c.getBoundingClientRect();
+        c.classList.toggle('up', !isPhone && r.top + r.height / 2 > innerHeight / 2);
+        $('voicePop').classList.add('open');
+        document.querySelectorAll('.vrow').forEach(x => x.classList.toggle('on', x.dataset.k === k));
+    }
+    // hear a voice: a running session pauses first
+    function sayIn(text, name) {
+        if (active && !isPaused) togglePause();
+        synth.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        const v = synth.getVoices().find(x => x.name === name); if (v) u.voice = v;
+        u.rate = 0.95; synth.speak(u);
+    }
+    document.querySelectorAll('.vrow').forEach(b => b.onclick = (e) => {
+        const k = b.dataset.k; e.currentTarget.blur();
+        if (vk === k && $('voicePop').classList.contains('open')) closePops(); else openVoicePop(k);
+    });
+    // a voice reads the active phrase if there is text, else a sample sentence
+    $('voicePop').addEventListener('click', (e) => {
+        const d = e.target.closest('.vdot');
+        if (d) { spkCol[vk] = d.dataset.c; store.set('lpd_spkcol', spkCol); applySpkCols(); renderVoicePop(); return; }
+        const t = e.target.closest('.vt'); if (!t) return;
+        voiceOf[vk] = t.dataset.v; store.set('lpd_voices', voiceOf);
+        renderVoiceCard(); renderVoicePop();
+        const c = chunks[Math.min(currentIdx, chunks.length - 1)];
+        sayIn(c ? c.text : SAMPLE[vk], voiceOf[vk]);
+    });
+    // with the voice grid open, a click on a phrase makes it the active phrase and reads it in its own voice
+    function pickPhrase(idx) {
+        if (active && !isPaused) togglePause();
+        currentIdx = idx;
+        document.querySelectorAll('tr').forEach(r => r.classList.remove('active-row'));
+        const row = $(`row-${idx}`); if (row) row.classList.add('active-row');
+        const c = chunks[idx];
+        if (active) { showPhrase(c.text, true); $('countdown').textContent = calculateWait(c.text).toFixed(2) + "s"; setBar(1); setEdge(c.spk); }
+        updateStats();
+        sayIn(c.text, voiceFor(c.spk));
+    }
+    const setEdge = k => { $('spkEdge').style.background = k ? `var(--c-${k})` : 'transparent'; };
     synth.onvoiceschanged = initVoices;
     initVoices();
-    $('voiceSelect').onchange = (e) => { localStorage.setItem('lpd_voice', e.target.value); e.target.blur(); };
 
     // --- SLIDERS ---
     $('wpmInput').oninput = (e) => { $('wpmHUD').textContent = e.target.value; localStorage.setItem('lpd_wpm', e.target.value); };
@@ -748,14 +819,18 @@
     }
 
     // --- PHRASES: one phrase per line ---
-    // phrases = non-empty lines after the rules; a blank line between two phrases starts the next news item
+    // phrases = non-empty lines; a blank line between two phrases starts the next news item
+    // a [[STUDIO]] / [[MALE]] / [[FEMALE]] line is not a phrase: it sets the voice for the phrases after it; each news starts as studio
+    const MARK = /^\[\[\s*(STUDIO|MALE|FEMALE)\s*\]\]\s*/i;
     function buildChunks() {
-        chunks = []; newsStarts = []; let gap = false;
-        applyRules($('textInput').value).split(/\r?\n/).forEach(l => {
-            const t = l.replace(/\s+/g, ' ').trim();
-            if (!t) { if (chunks.length) gap = true; return; }
+        chunks = []; newsStarts = []; let gap = false, spk = 'studio';
+        $('textInput').value.split(/\r?\n/).forEach(l => {
+            let t = l.replace(/\s+/g, ' ').trim();
+            if (!t) { if (chunks.length) { gap = true; spk = 'studio'; } return; }
+            const m = MARK.exec(t);
+            if (m) { spk = m[1].toLowerCase(); t = t.slice(m[0].length); if (!t) return; }
             if (!chunks.length || gap) newsStarts.push(chunks.length);
-            gap = false; chunks.push({ text: t });
+            gap = false; chunks.push({ text: t, spk });
         });
         document.body.classList.toggle('has-news', newsStarts.length > 1);
     }
@@ -766,7 +841,13 @@
     const updateUI = () => { renderAnalysis(); updateStats(); persist(); };
 
     function renderAnalysis() {
-        $('analysisBody').innerHTML = chunks.map((c, i) => `<tr id="row-${i}" onclick="jumpTo(${i})"><td class="phrase-cell">${esc(c.text)}</td><td class="time-cell">${calculateWait(c.text).toFixed(2)}s</td></tr>`).join('');
+        const starts = new Set(newsStarts);
+        $('analysisBody').innerHTML = chunks.map((c, i) => {
+            const prev = chunks[i - 1], next = chunks[i + 1], ns = i > 0 && starts.has(i);
+            const top = prev && !ns && prev.spk !== c.spk ? ' t' : '';                     // a short break where the speaker changes
+            const bot = next && !starts.has(i + 1) && next.spk === c.spk ? '' : ' b';      // the line runs on into the next row of the same speaker
+            return (ns ? '<tr class="ngap"><td colspan="2"></td></tr>' : '') + `<tr id="row-${i}" onclick="jumpTo(${i})"><td class="phrase-cell"><i class="spk${top}${bot}" style="background:var(--c-${c.spk})"></i>${esc(c.text)}</td><td class="time-cell">${calculateWait(c.text).toFixed(2)}s</td></tr>`;
+        }).join('');
         if (active) { const r = $(`row-${currentIdx}`); if (r) r.classList.add('active-row'); }
     }
 
@@ -809,9 +890,9 @@
         const token = ++speakToken;
         let started = false;
         const u = new SpeechSynthesisUtterance(c.text);
-        u.voice = synth.getVoices().find(v => v.name === $('voiceSelect').value) || synth.getVoices()[0];
+        u.voice = synth.getVoices().find(v => v.name === voiceFor(c.spk)) || synth.getVoices()[0];
         u.rate = 0.95;
-        showPhrase(c.text, true);
+        showPhrase(c.text, true); setEdge(c.spk);
         $('countdown').textContent = calculateWait(c.text).toFixed(2) + "s";
         setBar(1);
         clearTimeout(bufTimer);                                 // amber only if the voice is slow to start
@@ -861,7 +942,7 @@
     function finish() {
         clearTimers(); active = false; syncLive(); keepAwake(false); document.body.classList.remove('paused');
         setEngineState(false);
-        showPhrase('FINISHED', false);
+        showPhrase('FINISHED', false); setEdge(null);
         $('countdown').textContent = "0.00s";
         $('pauseBtn').disabled = true;
         setLED('off');
@@ -879,6 +960,7 @@
 
     window.jumpTo = (idx) => {
         if (idx < 0 || idx >= chunks.length) return;
+        if ($('voicePop').classList.contains('open')) { pickPhrase(idx); return; }
         hardReset(); currentIdx = idx; beginPlay();
     };
 
@@ -889,7 +971,7 @@
 
     function stopSession() {
         hardReset(); active = false; isPaused = false; currentIdx = 0; syncLive(); keepAwake(false); document.body.classList.remove('paused');
-        showPhrase('READY', false);
+        showPhrase('READY', false); setEdge(null);
         $('countdown').textContent = "0.00s";
         $('pauseBtn').textContent = "Pause";
         $('pauseBtn').disabled = true;
@@ -1035,6 +1117,11 @@
             }
             return;
         }
+        if (e.code === 'Escape' && document.querySelector('.pop.open')) {
+            e.preventDefault(); closePops();
+            if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+            return;
+        }
         if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.code === 'KeyZ') {
             if ((!$('textInput').value || (pasteUndo && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) && restoreTrash()) { pasteUndo = false; e.preventDefault(); }
             return;
@@ -1055,13 +1142,15 @@
     });
 
     // --- OPTIONS (toggles, colour, amber delay) + PROMPT SYNC ---
-    let opts = Object.assign({ hideTime: false, hideList: false, bar: true, prompt: '', promptB: '', repo: '', bufMs: 500, barColor: 'tri' }, store.get('lpd_opts', {}));
+    let opts = Object.assign({ hideTime: false, hideList: false, bar: true, prompt: '', promptB: '', repo: '', bufMs: 500, barColor: 'tri', hideSpk: false }, store.get('lpd_opts', {}));
     delete opts.hideCur; delete opts.barMode;
     localStorage.removeItem('lpd_psync');
     function applyOpts() {
         document.body.classList.toggle('hide-time', opts.hideTime);
         document.body.classList.toggle('hide-list', opts.hideList);
         document.body.classList.toggle('no-bar', !opts.bar);
+        document.body.classList.toggle('no-spk', opts.hideSpk);
+        $('togSpk').classList.toggle('on', opts.hideSpk);
         $('togTime').classList.toggle('on', opts.hideTime);
         $('togList').classList.toggle('on', opts.hideList);
         $('togBar').classList.toggle('on', !opts.bar);
@@ -1071,6 +1160,7 @@
     $('togTime').onclick = (e) => { opts.hideTime = !opts.hideTime; applyOpts(); e.currentTarget.blur(); };
     $('togList').onclick = (e) => { opts.hideList = !opts.hideList; applyOpts(); e.currentTarget.blur(); };
     $('togBar').onclick = (e) => { opts.bar = !opts.bar; applyOpts(); e.currentTarget.blur(); };
+    $('togSpk').onclick = (e) => { opts.hideSpk = !opts.hideSpk; applyOpts(); e.currentTarget.blur(); };
     $('swGroup').onclick = (e) => { const b = e.target.closest('.sw'); if (!b) return; opts.barColor = b.dataset.c; applyOpts(); if (phBar && ph.mode !== 'none') setBar(lastF); b.blur(); };
     function bufStep(dir) { const el = $('bufInput'); if (dir > 0) el.stepUp(); else el.stepDown(); el.dispatchEvent(new Event('input')); }
     $('bufMinus').onclick = (e) => { bufStep(-1); e.currentTarget.blur(); };
@@ -1088,7 +1178,6 @@
     }
     copyPromptBtn('copyPrompt', () => opts.prompt); copyPromptBtn('copyPromptB', () => opts.promptB);
     copyPromptBtn('copyText', () => $('textInput').value);
-    $('ruleAddP').onclick = () => $('ruleAdd').click();
 
     // prompts: read-only from the repo (config/prompt-categories.txt, config/prompt-bulletins.txt); GitHub is the master copy
     const PSYNC = [['prompt', 'prompt-categories.txt'], ['promptB', 'prompt-bulletins.txt']];
@@ -1184,7 +1273,7 @@
     $('ledSlot').addEventListener('mouseenter', () => { $('ledSlot').closest('.display-box').classList.toggle('up', $('ledSlot').getBoundingClientRect().top > innerHeight / 2); });
 
     // --- POPOVERS ---
-    function closePops() { document.body.classList.remove('pop-open'); document.querySelectorAll('.pop').forEach(p => p.classList.remove('open')); $('gearBtn').classList.remove('on'); $('newsBtn').classList.remove('on'); $('rulesBtn').classList.remove('on'); }
+    function closePops() { document.body.classList.remove('pop-open'); document.querySelectorAll('.pop').forEach(p => p.classList.remove('open')); $('gearBtn').classList.remove('on'); $('newsBtn').classList.remove('on'); document.querySelectorAll('.vrow').forEach(b => b.classList.remove('on')); vk = null; }
     // the settings panel opens under the buttons and never runs past the window: it scrolls inside itself
     function fitPop() {
         const p = $('gearPop'); if (!p.classList.contains('open')) return;
@@ -1205,10 +1294,24 @@
     }
     $('gearBtn').onclick = (e) => { togglePop('gearPop', 'gearBtn'); e.currentTarget.blur(); };
     $('newsBtn').onclick = (e) => { if (togglePop('newsPop', 'newsBtn')) enterNews(); e.currentTarget.blur(); };
-    document.addEventListener('click', (e) => {
-        const inside = e.composedPath().some(n => n.classList && (n.classList.contains('pop') || n.classList.contains('icon-btn')));
-        if (!inside) closePops();
-    });
+    if (isPhone) {
+        document.addEventListener('click', (e) => {
+            const inside = e.composedPath().some(n => n.classList && (n.classList.contains('pop') || n.classList.contains('icon-btn')));
+            if (!inside) closePops();
+        });
+    } else {
+        // laptop: while a menu is open, a click outside it only closes the menu; nothing under the click runs
+        // (with the voice grid open, the phrase list and the three speaker rows still work)
+        const outside = (e) => {
+            if (!document.querySelector('.pop.open')) return false;
+            const path = e.composedPath();
+            if (path.some(n => n.classList && n.classList.contains('pop'))) return false;
+            if ($('voicePop').classList.contains('open') && path.some(n => n.id === 'dock' || (n.classList && n.classList.contains('vrow')))) return false;
+            return true;
+        };
+        ['pointerdown', 'mousedown'].forEach(t => document.addEventListener(t, (e) => { if (outside(e)) { e.preventDefault(); e.stopPropagation(); } }, true));
+        document.addEventListener('click', (e) => { if (outside(e)) { e.preventDefault(); e.stopPropagation(); closePops(); } }, true);
+    }
 
     // --- NEWS: six AIR categories (open feed) + Morning/Evening bulletins (GitHub data folder) ---
     const CATS = [['National', 41706], ['International', 33], ['Regional', 37], ['Sports', 11], ['Business', 39], ['Elections', 388]];
@@ -1417,49 +1520,12 @@
         setTimeout(() => use.setAttribute('href', '#i-copy'), 1000);
     };
 
-    // --- FIND & REPLACE RULES (applied to the pasted text before it is cut into phrases) ---
-    let rules = store.get('lpd_rules', []);                  // [{ on, find, repl }]
-    function compileRule(r) { if (!r.find) return null; try { return new RegExp(r.find, 'gm'); } catch (e) { return false; } }   // null = empty, false = invalid
-    function applyRules(raw) {
-        let t = raw;
-        rules.forEach(r => {
-            if (!r.on) return;
-            const re = compileRule(r); if (!re) return;
-            t = t.replace(re, (r.repl || '').replace(/\\n/g, '\n'));
-        });
-        return t;
-    }
-    function renderRules() {
-        $('ruleList').innerHTML = rules.map((r, i) => `<div class="rrow${r.on ? '' : ' off'}" data-i="${i}"><button class="rtog${r.on ? ' on' : ''}" title="On / off"></button><input class="rfind${compileRule(r) === false ? ' bad' : ''}" placeholder="find" spellcheck="false" value="${esc(r.find)}"><span class="rarrow">→</span><input class="rrep" placeholder="replace" spellcheck="false" value="${esc(r.repl)}"><button class="mini rdel" title="Delete">×</button></div>`).join('');
-    }
-    function rebuildFromRules() { store.set('lpd_rules', rules); initialProcess(); updateUI(); }
-    $('ruleList').addEventListener('input', (e) => {
-        const row = e.target.closest('.rrow'); if (!row) return;
-        const r = rules[parseInt(row.dataset.i)];
-        if (e.target.classList.contains('rfind')) { r.find = e.target.value; e.target.classList.toggle('bad', compileRule(r) === false); }
-        else r.repl = e.target.value;
-        rebuildFromRules();
-    });
-    $('ruleList').addEventListener('click', (e) => {
-        const row = e.target.closest('.rrow'); if (!row) return;
-        const i = parseInt(row.dataset.i);
-        if (e.target.closest('.rtog')) rules[i].on = !rules[i].on;
-        else if (e.target.closest('.rdel')) rules.splice(i, 1);
-        else return;
-        renderRules(); rebuildFromRules();
-    });
-    $('ruleAdd').onclick = () => {
-        rules.push({ on: true, find: '', repl: '' }); store.set('lpd_rules', rules); renderRules();
-        const f = $('ruleList').querySelectorAll('.rfind'); if (f.length) f[f.length - 1].focus();
-    };
-    $('rulesBtn').onclick = (e) => { togglePop('rulesPop', 'rulesBtn'); e.currentTarget.blur(); };
-
     // --- INIT ---
     (function init() {
-        ['lpd_bul', 'lpd_newsmode', 'lpd_newscache', 'lpd_chunks'].forEach(k => localStorage.removeItem(k));
+        ['lpd_bul', 'lpd_newsmode', 'lpd_newscache', 'lpd_chunks', 'lpd_rules'].forEach(k => localStorage.removeItem(k));
         $('textInput').value = store.get('lpd_text', '');
         initialProcess();
-        renderKeys(); applyOpts(); renderRules();
+        renderKeys(); applyOpts(); applySpkCols(); renderVoiceCard();
         renderAnalysis(); updateStats();
     })();
 </script>
