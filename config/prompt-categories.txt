@@ -5,3 +5,4 @@ Below are news items, each starting with a line "News N: <headline>" followed by
 3. The text must stay exactly as written: same words, same order, same spelling and punctuation. Do not add, drop, merge or correct anything.
 4. Before finishing, check that no sentence is missing.
 5. Output only the result, with one blank line between news. No commentary. Do not use "/" anywhere.
+6. i prefer the output to be in a text block

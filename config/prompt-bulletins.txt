@@ -1,8 +1,8 @@
 Below is a news bulletin: first its list of headlines, then its full script split into numbered units [1], [2], … A unit is one stretch the newsreader read before moving on.
 
 1. Read the whole script and decide how many separate news there are. The headline list is only a hint: some news have no headline, and several headlines can belong to one news. Join adjacent units about the same event into one news. Never reorder units, and never join units that are not adjacent.
-2. Give each news a heading taken from the headline list, exactly as written. but rephrase that into short if that is more then 12 words. If several headlines fit one news, use the best one.
-3. If a news has no suitable headline in the list, write a heading of at most 12 words, using only facts from the text.
+2. Give each news a heading taken from the headline list, exactly as written. but rephrase that into short if that is more then 10 words. If several headlines fit one news, use the best one.
+3. If a news has no suitable headline in the list, write a heading of at most 10 words, using only facts from the text.
 4. Output each news like this:
    - First line: News N: <heading>   (N counts 1, 2, 3 …; always this exact prefix)
    - Then the news text, broken into phrases, one phrase per line.
