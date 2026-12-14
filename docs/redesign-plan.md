@@ -67,6 +67,8 @@ Removed from the page:
   - Warn if part of the source is missing, with coverage (e.g. "92% of the source").
   - No warning when fine; the button shows a brief ✓.
 - **Button states:** dim = empty, coloured = loaded, ring = playing now, red dot = that slot's prompt failed to sync.
+- **View follows playback:** on Play and whenever playback crosses into the next slot, the viewed slot switches to the playing one (list shows what is being heard). Thick ring = playing, thin outline = viewed; normally the same slot has both. Clicking or wheeling to another slot during playback is a peek: it holds until playback moves into the next slot, then the view snaps back to the playing slot. Stop clears any peek.
+- News chip number counts within the playing slot (e.g. `▤ 8/15` in Evening), outlined in that slot's colour.
 - **Sources (always the latest):**
   - Morning, Evening: latest bulletin from the repo's `data/` files, written by the GitHub Action.
   - International: **yesterday's full IST day** from AIR's open feed (currently `fetchCategory` asks for today from 00:00 IST, line 1446).
