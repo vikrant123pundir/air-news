@@ -212,4 +212,6 @@ Removed:
 - Stopwatch row: amber delay (yellow dot, ms, steps of 50) and retry delay (red dot, s, steps of 0.25, 1 to 5 s) side by side, wheel only. Amber stays at least 0.25 s below red. The retry delay was fixed at 2 s before; it is now a setting.
 - Keys: group names in blue above the chips: Playback (Space, Esc), Phrase (← R →), News (↑ ↓), then reset.
 - Status light: hovering over it shows the old flow diagram again (off → ready → buffer → speak → write, retry), now with the amber time under "buffer" and the retry time under "retry", both live from the settings.
-- Chime plays in two cases only: while paused, when break credit reaches 0:00; and at the stop point when the limit is locked and STOP is off. Open: chime at 150 when unlocked? Separate sounds for the two cases?
+- Limit, settled: the time chip's white outline is the stop switch. Outline ON = dictation stops at the stop point, no sound. Outline OFF = the chime plays once as playback passes the white line, and dictation goes on. The STOP button is gone.
+- Chime plays in two cases only: outline OFF at the white line, and while paused when break credit reaches 0:00. One sound for both (the state tells them apart). No chime when a pause starts.
+- Bell row: five sounds `BELL BEEP RISE GONG DING` (DING = two notes, high then low), lined up with the five-button rows above.

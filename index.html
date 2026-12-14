@@ -100,7 +100,6 @@
         .lead .ic { width: 22px; height: 22px; }
         .tog { flex: 1; min-width: 0; height: 40px; display: flex; align-items: center; justify-content: center; background: #151515; color: #9a9a9a; border: 1px solid #2a2a2a; border-radius: 8px; font: 700 11.2px 'Inter', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; padding: 0; }
         .tog.on { color: var(--accent); border-color: var(--accent); background: rgba(59,130,246,0.12); }
-        .tog.stopt.on { color: var(--red); border-color: var(--red); background: rgba(239,68,68,0.12); }
         .nbmid { flex: 1; min-width: 0; height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; background: #151515; border: 1px solid #333; border-radius: 8px; box-sizing: border-box; cursor: ns-resize; }
         .nbmid b { font: 700 16px 'Monaco', monospace; color: #ddd; }
         .nbmid input { width: 64px; flex: none; box-sizing: border-box; background: transparent; border: 0; color: #ddd; text-align: right; font: 700 16px 'Monaco', monospace; outline: none; padding: 0; -moz-appearance: textfield; }
@@ -248,6 +247,7 @@
         <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></symbol>
         <symbol id="i-cup" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></symbol>
         <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/></symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
         <symbol id="i-zen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol>
     </defs>
 </svg>
@@ -295,7 +295,7 @@
         <div class="srow" id="effRow"><span class="lead"><svg class="ic"><use href="#i-type"/></svg></span><button class="tog ef" data-v="6">6</button><button class="tog ef" data-v="6.25">6.25</button><button class="tog ef" data-v="6.5">6.5</button><button class="tog ef" data-v="6.75">6.75</button><button class="tog ef" data-v="7">7</button></div>
         <div class="srow"><span class="lead"><svg class="ic"><use href="#i-pause2"/></svg></span><div class="nbmid col" id="readBox"><svg class="ic"><use href="#i-book"/></svg><b id="readVal" style="color:var(--grey)">10</b></div><span class="op">+</span><div class="nbmid col" id="brkBox"><svg class="ic"><use href="#i-cup"/></svg><b id="brkVal" style="color:var(--yellow)">20</b></div><span class="op">=</span><div class="nbmid col" id="totBox"><svg class="ic"><use href="#i-clock"/></svg><b id="pauseTxt" style="color:#fafafa">30</b></div></div>
         <div class="srow" id="ivRow"><span class="lead"><svg class="ic"><use href="#i-unlock"/></svg></span><button class="tog two iv" data-v="10"><span>10</span><i></i></button><button class="tog two iv" data-v="15"><span>15</span><i></i></button><button class="tog two iv" data-v="20"><span>20</span><i></i></button><button class="tog two iv" data-v="25"><span>25</span><i></i></button><button class="tog two iv" data-v="30"><span>30</span><i></i></button></div>
-        <div class="srow"><span class="lead"><svg class="ic"><use href="#i-flag"/></svg></span><button class="tog stopt" id="limStop">Stop</button><button class="tog ch" data-c="bell">Bell</button><button class="tog ch" data-c="beep">Beep</button><button class="tog ch" data-c="rise">Rise</button><button class="tog ch" data-c="gong">Gong</button></div>
+        <div class="srow"><span class="lead"><svg class="ic"><use href="#i-bell"/></svg></span><button class="tog ch" data-c="bell">Bell</button><button class="tog ch" data-c="beep">Beep</button><button class="tog ch" data-c="rise">Rise</button><button class="tog ch" data-c="gong">Gong</button><button class="tog ch" data-c="ding">Ding</button></div>
         <div class="srow"><span class="lead"><svg class="ic"><use href="#i-vol"/></svg></span><div class="nbmid" id="volBox"><b id="volTxt">60</b><span class="msu">%</span></div></div>
         <div class="srow"><span class="lead"><svg class="ic"><use href="#i-timer"/></svg></span><div class="nbmid" id="bufBox"><span class="ldot amb"></span><b id="bufVal">500</b><span class="msu">ms</span></div><div class="nbmid" id="retryBox"><span class="ldot red"></span><b id="retryVal">2.0</b><span class="msu">s</span></div></div>
         <div class="srow prompts-row"><span class="lead"><svg class="ic"><use href="#i-file"/></svg></span>
@@ -356,7 +356,7 @@
     const esc = s => s.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
     // --- SPEED: gross WPM over the 180-minute exam; the voice runs at active WPM ---
-    const cfg = Object.assign({ gross: null, showActive: false, effort: 6.5, read: 10, brk: 20, iv: 10, atLimit: 'chime', chime: 'bell', vol: 60, limitOn: false }, store.get('lpd_v68', {}));
+    const cfg = Object.assign({ gross: null, showActive: false, effort: 6.5, read: 10, brk: 20, iv: 10, chime: 'bell', vol: 60, limitOn: false }, store.get('lpd_v68', {}));
     if (cfg.gross == null) {                                    // first load: old active WPM at the old effort -> effort 6.5 -> gross, rounded down to 0.5
         const w = parseFloat(localStorage.getItem('lpd_wpm')), a = parseFloat(localStorage.getItem('lpd_awl')) || 6;
         cfg.gross = w > 0 ? Math.min(25, Math.max(19, Math.floor(w * a / 6.5 * (EXAM - 30) / EXAM * 2) / 2)) : 19;
@@ -389,7 +389,6 @@
         if (gainNode && audioCtx) gainNode.gain.setTargetAtTime(isActive ? 0.01 : 0, audioCtx.currentTime, 0.015);
         if (isActive) setLED('active');
     }
-    const CHIMES = [['bell', 'Soft bell'], ['beep', 'Double beep'], ['rise', 'Rising tone'], ['gong', 'Low gong']];
     function playChime(id = cfg.chime) {
         initAudioEngine();
         const ctx = audioCtx, t0 = ctx.currentTime + 0.03, vol = cfg.vol / 100 * 0.6;
@@ -405,6 +404,7 @@
         if (id === 'bell') { tone(880, t0, 1.6); tone(1760, t0, 1.0, 'sine', 0.35); tone(2640, t0, 0.6, 'sine', 0.15); }
         else if (id === 'beep') { tone(1046, t0, 0.15, 'triangle'); tone(1046, t0 + 0.25, 0.15, 'triangle'); }
         else if (id === 'rise') { tone(440, t0, 0.8, 'sine', 1, 880); }
+        else if (id === 'ding') { tone(659, t0, 1.1); tone(1318, t0, 0.6, 'sine', 0.2); tone(523, t0 + 0.45, 1.4); tone(1046, t0 + 0.45, 0.7, 'sine', 0.2); }
         else { tone(196, t0, 2.6); tone(392, t0, 2.0, 'sine', 0.45); tone(523, t0, 1.2, 'sine', 0.2); }
     }
 
@@ -734,10 +734,10 @@
     function speak() {
         if (currentIdx >= chunks.length) { finish(); return; }
         if (isPaused) return;
-        if (cfg.limitOn && !limitHit && currentIdx >= stopPoint().idx) {
-            limitHit = true;
-            if (cfg.atLimit === 'stop') { finish(); return; }
-            playChime();
+        const sp = stopPoint();                                 // outline ON: stop at the stop point, no sound; OFF: chime once at the white line, go on
+        if (sp.idx < chunks.length && currentIdx >= sp.idx) {
+            if (cfg.limitOn) { finish(); return; }
+            if (!limitHit) { limitHit = true; playChime(); }
         }
         const c = chunks[currentIdx];
         followPlay(c.slot); renderSlots(); renderProgress();
@@ -1202,7 +1202,6 @@
         document.querySelectorAll('#gearPop .ef').forEach(b => b.classList.toggle('on', +b.dataset.v === cfg.effort));
         $('readVal').textContent = cfg.read; $('brkVal').textContent = cfg.brk; $('pauseTxt').textContent = pauseTot();
         document.querySelectorAll('#gearPop .iv').forEach(b => { b.classList.toggle('on', +b.dataset.v === cfg.iv); b.querySelector('i').textContent = mmss(cfg.brk * 60 * +b.dataset.v / limitMin()); });
-        $('limStop').classList.toggle('on', cfg.atLimit === 'stop');
         document.querySelectorAll('#gearPop .ch').forEach(b => b.classList.toggle('on', b.dataset.c === cfg.chime));
         $('volTxt').textContent = cfg.vol;
     }
@@ -1220,7 +1219,6 @@
     wheelSteps($('readBox'), n => { const r = Math.min(tot(), Math.max(0, cfg.read + n * 5)); setCfg({ read: r, brk: tot() - r }, true); });
     wheelSteps($('totBox'), n => { const t = Math.min(60, Math.max(0, tot() + n * 5)), b = Math.min(cfg.brk, t); setCfg({ brk: b, read: t - b }, true); });
     document.querySelectorAll('#gearPop .iv').forEach(b => b.onclick = () => { setCfg({ iv: +b.dataset.v }); b.blur(); });
-    $('limStop').onclick = (e) => { setCfg({ atLimit: cfg.atLimit === 'stop' ? 'chime' : 'stop' }); e.currentTarget.blur(); };
     document.querySelectorAll('#gearPop .ch').forEach(b => b.onclick = () => { setCfg({ chime: b.dataset.c }); playChime(); b.blur(); });
     wheelSteps($('volBox'), n => { setCfg({ vol: Math.min(100, Math.max(0, cfg.vol + n * 10)) }); playChime(); });
 
