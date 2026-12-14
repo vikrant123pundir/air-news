@@ -115,7 +115,9 @@
         .plink { flex: 0 0 52px; height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: rgba(59,130,246,0.12); color: var(--accent); border: 1px solid var(--accent); border-radius: 8px; text-decoration: none; }
         .plink .ic { width: 22px; height: 22px; }
         #keyRow { flex: 1; min-width: 0; display: flex; gap: 4px; }
-        .key { flex: 1; min-width: 0; height: 40px; padding: 0; background: #1a1a1a; color: var(--yellow); border: 1px solid #333; border-radius: 8px; font: 700 11px 'Monaco', monospace; white-space: nowrap; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .key { flex: 1; min-width: 0; height: 40px; padding: 0; background: #1a1a1a; color: var(--yellow); border: 1px solid #333; border-radius: 8px; font: 700 11px 'Monaco', monospace; white-space: nowrap; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+        .key .ic { width: 13px; height: 13px; color: #8a8a8a; }
+        .key.g { margin-left: 6px; }
         .key.cap { border-color: var(--accent); color: var(--accent); animation: pulse-glow 1s infinite; }
         .key.bad { border-color: var(--red); color: var(--red); }
         .key.rst { color: #8a8a8a; }
@@ -203,6 +205,13 @@
         <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></symbol>
         <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></symbol>
         <symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+        <symbol id="i-kplay" viewBox="0 0 24 24"><polygon points="3 5 12 12 3 19 3 5" fill="currentColor"/><rect x="15" y="5" width="2.5" height="14" fill="currentColor" stroke="none"/><rect x="19.5" y="5" width="2.5" height="14" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-kstop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-left" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+        <symbol id="i-right" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+        <symbol id="i-skipb" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></symbol>
+        <symbol id="i-skipf" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></symbol>
+        <symbol id="i-repeat" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
         <symbol id="i-zen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol>
     </defs>
 </svg>
@@ -992,6 +1001,8 @@
     // --- KEYBOARD SHORTCUTS (editable) ---
     const DEFAULT_KEYS = { pause: 'Space', stop: 'Escape', prev: 'ArrowLeft', repeat: 'KeyR', next: 'ArrowRight', prevNews: 'ArrowUp', nextNews: 'ArrowDown' };
     const KEY_ROW = ['pause', 'stop', 'prev', 'repeat', 'next', 'prevNews', 'nextNews'];   // Space Esc ← R → ↑ ↓
+    const KEY_ICON = { pause: 'kplay', stop: 'kstop', prev: 'left', repeat: 'repeat', next: 'right', prevNews: 'skipb', nextNews: 'skipf' };
+    const KEY_GROUP_START = ['prev', 'prevNews'];                                           // a wider gap before Move and News
     const savedKeys = store.get('lpd_keys', {});
     let keys = {}; Object.keys(DEFAULT_KEYS).forEach(a => keys[a] = savedKeys[a] || DEFAULT_KEYS[a]);
     let captureAction = null;
@@ -1003,8 +1014,8 @@
     let renderingKeys = false;
     function renderKeys() {
         renderingKeys = true;
-        $('keyRow').innerHTML = KEY_ROW.map(a => `<button class="key" data-a="${a}">${esc(keyLabel(keys[a]))}</button>`).join('')
-            + '<button class="key rst" aria-label="Reset keys"><svg class="ic"><use href="#i-reset"/></svg></button>';
+        $('keyRow').innerHTML = KEY_ROW.map(a => `<button class="key${KEY_GROUP_START.includes(a) ? ' g' : ''}" data-a="${a}"><svg class="ic"><use href="#i-${KEY_ICON[a]}"/></svg><span>${esc(keyLabel(keys[a]))}</span></button>`).join('')
+            + '<button class="key rst g" aria-label="Reset keys"><svg class="ic"><use href="#i-reset"/></svg></button>';
         renderingKeys = false;
     }
     $('keyRow').onclick = (e) => {
@@ -1014,7 +1025,7 @@
         captureAction = a;
         renderKeys();
         const nb = document.querySelector(`.key[data-a="${a}"]`);
-        nb.classList.add('cap'); nb.textContent = '…'; nb.focus();
+        nb.classList.add('cap'); nb.querySelector('span').textContent = '…'; nb.focus();
     };
     $('keyRow').addEventListener('focusout', () => { if (captureAction && !renderingKeys) { captureAction = null; renderKeys(); } });
     function runAction(a) {

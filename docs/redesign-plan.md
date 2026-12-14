@@ -197,7 +197,7 @@ Removed:
   - Volume (speaker): wheel only.
   - Amber after (timer): wheel ±50, or type.
   - Prompts (file): Categories, Bulletins, GitHub.
-  - Keys (keyboard): one row `Space Esc ← R → ↑ ↓` plus reset; click a key to set a new one.
+  - Keys (keyboard): one row `Space Esc ← R → ↑ ↓` plus reset; click a key to set a new one. Each chip shows its action as a small grey icon above the key (play/pause ▶❚❚, stop ■, phrase ← →, repeat loop, news ⏮ ⏭), so a remapped key still says what it does. Wider gaps split the groups Play | Move | News | reset.
 - No − / + buttons anywhere: values change with the mouse wheel.
 - Removed and fixed for good: the Hide row (running time never shown, bar always on), the bar colour row (always grey), speaker lines always shown, the Layout row (order fixed: phrase list, progress, buttons, phrase panel).
 - Slot order: hold Ctrl and drag M, E or I in the button row (not during a session). The Settings row is gone.
