@@ -122,8 +122,10 @@ Removed from the page:
 - The bar itself is split into one segment per slot (Morning yellow, Evening blue, International green), sized by its estimated time, with a small gap where each next slot starts. Unplayed part: the slot colour dimmed; played part: the slot colour solid.
 - Unlocked: the bar spans all the text; a short white line across the bar marks the limit (e.g. 150 min) when the text runs longer.
 - Locked: the bar rescales so its full width is the limit; the end of the bar is the stop, so no line. A slot crossing the limit is cut at the bar's end and its label says so (e.g. `15 news · 67 of 82m`); slots wholly past the limit are not drawn.
-- Label position (below / above) still open; below is the norm for segmented bars.
-- News chip: playing slot and news number (e.g. `M 3/16`). %, writing time and credit are for the whole session.
+- Label position: currently above the bar (user's pick in the mockup); below is the more common norm. Still switchable in the mockup.
+- Chips, being compared (Tweaks `chipSet`):
+  - **3 chips (new):** `1/16` news number in the playing slot (outlined in the slot's colour) · `27:10 / 150:00` time written over total, click to lock/unlock the limit (same width either way) · `4:00` break credit. The % chip is dropped (the bar shows it).
+  - **5 chips (old, kept):** news · % · time written · credit · limit.
 - Limit chip: shows the total text time of all slots (e.g. `165:00`). Left click locks it at the limit (`150:00`, white text and outline, no icon, so the chip never changes width); click again to unlock. Rounding to a news boundary (25/75) applies on top when locked.
 - Rule: everything needed while writing is visible without hovering. Tooltips only explain, they never hold information found nowhere else.
 - Bar is thin (8px), plain coloured segments with no text on them. Each segment's label (news count and minutes, e.g. `16 news · 83m`) sits just below the bar in small grey text, aligned to the segment's start, so the fill never touches it (labels outside the track, as in Material and Apple guidelines). Norm for segmented bars (e.g. storage bars): summary above, per-segment legend below.
