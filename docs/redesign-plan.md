@@ -116,6 +116,15 @@ Removed from the page:
 - Click a phrase in the list to start from it; playback then continues through the following slots.
 - After Pause: resumes where it stopped.
 
+### Progress row (global)
+
+- The bar shows the whole session across all loaded slots, in Slot order; viewing another slot does not change it.
+- A thin coloured strip under the bar per slot (Morning yellow, Evening blue, International green), sized by its estimated time; a dark tick where each next slot starts.
+- A white mark at the session limit (e.g. 150 min), shown whenever the text runs longer than the limit.
+- News chip: playing slot and news number (e.g. `M 3/16`). %, writing time and credit are for the whole session.
+- Limit chip: shows the total text time of all slots (e.g. `165:00`). Left click locks it at the limit (`🔒 150:00`, white outline); click again to unlock. Rounding to a news boundary (25/75) applies on top when locked.
+- Viewed slot details go in the slot button's tooltip (e.g. "Evening · 15 news · about 85 min").
+
 ## 5. Settings (gear) changes
 
 Added:
@@ -152,7 +161,6 @@ Removed:
 
 ## 9. Still open
 
-- Progress bar split into coloured M / E / I segments, with a limit marker?
-- Limit chip as the control (left click limit on/off, right click Stop ↔ Chime), replacing a Settings row?
+- Stop ↔ Chime: right click on the limit chip, or keep the Settings row?
 
 - Mic icon turns red when a chosen voice is missing (line 767 already shows `—`): suggested, not yet confirmed.
