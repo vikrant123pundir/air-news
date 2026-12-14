@@ -25,9 +25,8 @@ Build order: interactive mockup first, review, then the real `index.html`.
 
 | Item | Behaviour |
 |---|---|
-| Start | Icon `i-play`, green. Tooltip. |
-| Pause / Resume | New pause icon (two bars), yellow. Shows `i-play` in yellow while paused (replaces the "Resume" text, line 1009). Tooltip. |
-| Stop | New stop icon (square), red. Tooltip. |
+| Play / Pause | One toggle replaces Start and Pause. Idle: green "start from phrase 1" icon (bar + ▶). Running: yellow ❚❚. Paused: green ▶ with a yellow border (resume mid-session). The icon always shows the action a click will do. Tooltip names it ("Start from phrase 1", "Pause", "Resume from phrase N"). Same as the Space key. |
+| Stop | New stop icon (square): red while a session is running or paused, dim when idle. Resets to phrase 1, so restart = Stop then Play (Escape then Space). Tooltip. |
 | WPM readout | Shows gross. Click toggles `19.0` ↔ `19.0 / 22.8` (gross / active). Mouse wheel anywhere over the row: ±0.5. Wheel locked while dictation runs. Readout flashes briefly at 19 and 25. |
 | M · E · I | Slot buttons: Morning, Evening, International (see section 3). |
 | Zen | Toggle: show only the phrase panel and the button row. |
