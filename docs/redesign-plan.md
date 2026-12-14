@@ -1,7 +1,6 @@
 # Redesign plan: V67 → V68
 
-Agreed in chat on 13–14 Dec 2026. Nothing below is built yet except section 8 (prompts).
-Build order: interactive mockup first, review, then the real `index.html`.
+Agreed in chat on 13–14 Dec 2026. **Built as V68 in `index.html` on 14 Dec 2026** after the mockup review (mockup choices: 3 chips, labels above the bar). Section 10 lists the decisions made while building.
 
 ## 0. Rollback
 
@@ -25,8 +24,8 @@ Build order: interactive mockup first, review, then the real `index.html`.
 
 | Item | Behaviour |
 |---|---|
-| Play / Pause | One toggle replaces Start and Pause. No outline in any state. Idle: green ▶ (first start). Running: yellow ❚❚. Paused: yellow ▶ (resume mid-session). The icon always shows the action a click will do. Tooltip names it ("Start from phrase 1", "Pause", "Resume from phrase N"). Same as the Space key. |
-| Stop | New stop icon (square): red while a session is running or paused, dim when idle. Resets to phrase 1, so restart = Stop then Play (Escape then Space). Tooltip. |
+| Play / Pause | One toggle replaces Start and Pause. No outline in any state. Idle: green ▶ (first start). Running: yellow ❚❚. Paused: yellow ▶ (resume mid-session). The icon always shows the action a click will do. Same as the Space key. |
+| Stop | New stop icon (square): red while a session is running or paused, dim when idle. Resets to phrase 1, so restart = Stop then Play (Escape then Space). |
 | WPM readout | Shows gross. Click toggles `19.0` ↔ `19.0 / 22.8` (gross / active). Mouse wheel over the readout only: ±0.5. Wheel locked while dictation runs. Readout flashes briefly at 19 and 25. |
 | M · E · I | Slot buttons in the Slot order set in Settings. Mouse wheel over them cycles the viewed slot (same as left click). See section 3. |
 | Zen | Hides or shows the phrase list (see Zen below). |
@@ -85,7 +84,7 @@ Removed from the page:
 
 ### Pause split (Settings)
 
-- Formula row: `Pause [10] + [20] = 30m` (Reading + Break = Pause total), each part editable, steps of 5. Tooltips: Reading = counted in speed and session length only; Break = earned while writing.
+- Formula row: `Pause [10] + [20] = 30m` (Reading + Break = Pause total), each part editable, steps of 5. Reading = counted in speed and session length only; Break = earned while writing.
 
 | Calculation | Uses | At 10 + 20 |
 |---|---|---|
@@ -129,7 +128,7 @@ Removed from the page:
   - **3 chips (new):** `1/16` news number in the playing slot (outlined in the slot's colour) · `27:10 / 150:00` time written over total, click to lock/unlock the limit (same width either way) · `4:00` break credit. The % chip is dropped (the bar shows it).
   - **5 chips (old, kept):** news · % · time written · credit · limit.
 - Limit chip: shows the total text time of all slots (e.g. `165:00`). Left click locks it at the limit (`150:00`, white text and outline, no icon, so the chip never changes width); click again to unlock. Rounding to a news boundary (25/75) applies on top when locked.
-- Rule: everything needed while writing is visible without hovering. Tooltips only explain, they never hold information found nowhere else.
+- Rule: everything needed while writing is visible without hovering. **No tooltips anywhere** (decided 14 Dec: they distract).
 - Bar is thin (8px), plain coloured segments with no text on them. Each segment's label (news count and minutes, e.g. `16 news · 83m`) sits just below the bar in small grey text, aligned to the segment's start, so the fill never touches it (labels outside the track, as in Material and Apple guidelines). Norm for segmented bars (e.g. storage bars): summary above, per-segment legend below.
 
 ## 5. Settings (gear) changes
@@ -166,8 +165,23 @@ Removed:
 
 - Commit `1f5210a`: both prompts use a 10-word heading limit; the categories prompt also asks for the output in a text block.
 
-## 9. Still open
+## 9. Settled at build time
 
-- Stop ↔ Chime: right click on the limit chip, or keep the Settings row?
+- Stop ↔ Chime stays a Settings row (`At limit: stop / chime`), as in the mockup.
+- Mic icon turns red when a speaker has no voice (the row's name shows a red `—`), as in the mockup.
 
-- Mic icon turns red when a chosen voice is missing (line 767 already shows `—`): suggested, not yet confirmed.
+## 10. Decisions made while building V68
+
+- **Laptop only.** The phone layout is gone (phone use is shelved). `versions/index-v67.html` still has it.
+- **No tooltips:** no `title` text on any control, and the hover legend on the status light is removed.
+- **Limit when locked:** the time chip shows where the session will really stop after the 25/75 rounding (e.g. `152:43`), since the end of the bar is the stop. Unlocked, the white line marks that same point, and it shows only when the text runs past it.
+- **Chime mode:** with the limit locked and `At limit: chime`, the chime sounds once at the stop point and dictation carries on; `stop` ends the session there. Unlocked, nothing happens at the limit.
+- **Break credit** earns on the writing clock (real time while dictation plays), so jumping with the arrow keys neither earns nor loses credit. The time chip's left number is the position in the text.
+- **Credit used up while paused:** chip and countdown turn red and the chime plays once per pause.
+- **Paste check:** compares word pairs of the paste (headings and speaker markers removed) with each fetched source. Warns "This paste looks like Evening" when another slot's source matches clearly better; warns below 99% coverage of the slot's own source. The banner sits over the top of the list (nothing moves); a click dismisses it. No check for a slot whose source was never fetched on this device.
+- **Paste during a session** is refused (the slot button shows ✕). Ctrl+Z right after a paste brings the slot's old text back.
+- **Copy on right click / Ctrl+C:** the clipboard write starts during the click and the text follows when the fetch ends, so a slow fetch still copies. Within 60 s of a fetch, a second click copies the same text without fetching again.
+- **Slot order** can't be changed while a session is running or paused.
+- **Hide Time** now keeps the countdown's space (hidden, not removed), like Zen.
+- **Settings keep** the old rows too: Hide (Time, Bar, speaker Lines), Bar colour, Amber after, Keys.
+- **Storage:** the 4-row layout is saved as `lpd_order4` and the new settings as `lpd_v68`, so V67's own keys stay valid for rollback. The old single text moved to Morning on first load.
