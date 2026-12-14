@@ -123,7 +123,7 @@ Removed from the page:
 - A white mark, a little taller than the bar, at the session limit (e.g. 150 min), shown whenever the text runs longer than the limit.
 - News chip: playing slot and news number (e.g. `M 3/16`). %, writing time and credit are for the whole session.
 - Limit chip: shows the total text time of all slots (e.g. `165:00`). Left click locks it at the limit (`150:00`, white text and outline, no icon, so the chip never changes width); click again to unlock. Rounding to a news boundary (25/75) applies on top when locked.
-- Rule: everything needed while writing is visible without hovering. Each segment carries a label inside the bar: slot, news count, minutes (e.g. `M · 16 news · 83m`); the bar is 18px tall to fit it. Tooltips only explain, they never hold information found nowhere else.
+- Rule: everything needed while writing is visible without hovering. Each segment carries a label inside the bar, right-aligned so the fill reaches it last: news count and minutes, no slot letter (e.g. `16 news · 83m`); white text with a dark outline so it stays readable over the solid fill; the bar is 18px tall to fit it. Tooltips only explain, they never hold information found nowhere else.
 
 ## 5. Settings (gear) changes
 
