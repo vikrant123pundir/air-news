@@ -232,3 +232,4 @@ AIR's layout varies: some Morning bulletins write "TODAY'S NEWSPAPERS HEADLINES:
 ## 15. Gross WPM range 20–30 (14 Dec)
 
 - Mouse wheel range 20 to 30 in 0.5 steps (was 19–25). A saved value outside is moved to the nearest end. Above about 28.5 gross (effort 5.5, pause 30) is beyond the measured handwriting ceiling: headroom, not a target.
+- Standing line: a 4px bar along the bottom of the WPM box, 20 to 30, red below 22.2 (a 4,000-word paper in 180 min), yellow to 25 (serious aspirants, 4,500 words), green above; a white tick marks the current gross. Borders are for 5.5 letters per word and move with the effort setting.

@@ -67,7 +67,11 @@
         #ppBtn.run .i-pause { display: block; }
         #stopBtn { color: #444; }
         #stopBtn.live { color: var(--red); }
-        #wpmBox { flex: 1 1 auto; min-width: 120px; height: 44px; border-radius: 8px; border: 1px solid #262626; background: #121212; display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 8px 12px; box-sizing: border-box; }
+        #wpmBox { position: relative; overflow: hidden; flex: 1 1 auto; min-width: 120px; height: 44px; border-radius: 8px; border: 1px solid #262626; background: #121212; display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 8px 12px; box-sizing: border-box; }
+        /* where the gross WPM stands, 20 to 30: red below the paper's need, yellow to serious-aspirant level, green above */
+        #wpmZones { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; display: flex; }
+        #wpmZones i { display: block; height: 100%; }
+        #wpmTick { position: absolute; bottom: 0; width: 3px; height: 8px; margin-left: -1px; border-radius: 1px; background: #fafafa; }
         #wpmGross { font: 800 22px 'Monaco', monospace; color: var(--accent); }
         #wpmActive { font: 700 15px 'Monaco', monospace; color: var(--grey); display: none; }
         #wpmBox.both #wpmActive { display: inline; }
@@ -271,7 +275,7 @@
 <div class="rw btns">
     <button class="sq" id="ppBtn" aria-label="Play or pause"><svg class="ic i-play" viewBox="0 0 24 24"><polygon points="7,4 19,12 7,20" fill="currentColor" stroke="none"/></svg><svg class="ic i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" fill="currentColor" stroke="none"/></svg></button>
     <button class="sq" id="stopBtn" aria-label="Stop"><svg class="ic" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/></svg></button>
-    <button id="wpmBox" aria-label="WPM"><span id="wpmGross">19.0</span><span id="wpmActive">/ 22.8</span><span id="wpmLab">GROSS WPM</span></button>
+    <button id="wpmBox" aria-label="WPM"><span id="wpmGross">19.0</span><span id="wpmActive">/ 22.8</span><span id="wpmLab">GROSS WPM</span><span id="wpmZones"><i style="background:rgba(239,68,68,0.45)"></i><i style="background:rgba(251,191,36,0.45)"></i><i style="background:rgba(16,185,129,0.45)"></i></span><span id="wpmTick"></span></button>
     <button class="slot" data-k="M" style="--c:#fbbf24" aria-label="Morning"><span class="sl-t">M</span><i class="sdot"></i></button>
     <button class="slot" data-k="E" style="--c:#60a5fa" aria-label="Evening"><span class="sl-t">E</span><i class="sdot"></i></button>
     <button class="slot" data-k="I" style="--c:#34d399" aria-label="International"><span class="sl-t">I</span><i class="sdot"></i></button>
@@ -851,7 +855,16 @@
     $('stopBtn').onclick = (e) => { if (active) stopSession(); e.currentTarget.blur(); };
 
     // --- WPM READOUT: gross; click shows active too; mouse wheel ±0.5 (20–30), locked while dictation runs ---
+    // benchmarks in real words (about 5.5 letters each): 22.2 gross = a 4,000-word paper in 180 min; 25 = serious aspirants (4,500 words)
+    const WPM_LO = 20, WPM_HI = 30, NEED = 22.2, GOOD = 25;
+    function renderStanding() {
+        const k = 5.5 / cfg.effort, cl = v => Math.min(WPM_HI, Math.max(WPM_LO, v)), need = cl(NEED * k), good = cl(GOOD * k);
+        const z = $('wpmZones').children;
+        z[0].style.flex = `${need - WPM_LO} 1 0`; z[1].style.flex = `${good - need} 1 0`; z[2].style.flex = `${WPM_HI - good} 1 0`;
+        $('wpmTick').style.left = ((cfg.gross - WPM_LO) / (WPM_HI - WPM_LO) * 100) + '%';
+    }
     function renderWPM() {
+        renderStanding();
         $('wpmGross').textContent = cfg.gross.toFixed(1);
         $('wpmActive').textContent = '/ ' + activeWPM().toFixed(1);
         $('wpmBox').classList.toggle('both', cfg.showActive);
