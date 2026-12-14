@@ -68,7 +68,7 @@ Removed from the page:
 - **Sources (always the latest):**
   - Morning, Evening: latest bulletin from the repo's `data/` files, written by the GitHub Action.
   - International: **yesterday's full IST day** from AIR's open feed (currently `fetchCategory` asks for today from 00:00 IST, line 1446).
-- **Play order:** Morning → Evening → International. **No loop.** A session ends when the text ends.
+- **Play order:** set in Settings → **Slot order** row (drag handles, like the Layout row). Default Morning → Evening → International. **No loop.** A session ends when the text ends.
 
 ### Timing facts (for reference)
 
