@@ -120,11 +120,11 @@ Removed from the page:
 
 - The bar shows the whole session across all loaded slots, in Slot order; viewing another slot does not change it.
 - The bar itself is split into one segment per slot (Morning yellow, Evening blue, International green), sized by its estimated time, with a small gap where each next slot starts. Unplayed part: the slot colour dimmed; played part: the slot colour solid.
-- A small white notch (▼) just above the bar at the session limit (e.g. 150 min), shown whenever the text runs longer than the limit. It sits outside the bar so it never covers the labels.
+- A short white line across the bar at the session limit (e.g. 150 min), shown whenever the text runs longer than the limit. When the limit is locked, a small lock icon sits just below the line, in the label row.
 - News chip: playing slot and news number (e.g. `M 3/16`). %, writing time and credit are for the whole session.
 - Limit chip: shows the total text time of all slots (e.g. `165:00`). Left click locks it at the limit (`150:00`, white text and outline, no icon, so the chip never changes width); click again to unlock. Rounding to a news boundary (25/75) applies on top when locked.
 - Rule: everything needed while writing is visible without hovering. Tooltips only explain, they never hold information found nowhere else.
-- Bar is thin (8px), plain coloured segments with no text on them. Each segment's label (news count and minutes, e.g. `16 news · 83m`) sits just below the bar in small grey text, aligned to the segment's start, so the fill never touches it (labels outside the track, as in Material and Apple guidelines). Being compared against the older inside-the-bar two-tone label.
+- Bar is thin (8px), plain coloured segments with no text on them. Each segment's label (news count and minutes, e.g. `16 news · 83m`) sits just below the bar in small grey text, aligned to the segment's start, so the fill never touches it (labels outside the track, as in Material and Apple guidelines). Norm for segmented bars (e.g. storage bars): summary above, per-segment legend below.
 
 ## 5. Settings (gear) changes
 
