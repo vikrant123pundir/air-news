@@ -29,7 +29,6 @@ Build order: interactive mockup first, review, then the real `index.html`.
 | Stop | New stop icon (square): red while a session is running or paused, dim when idle. Resets to phrase 1, so restart = Stop then Play (Escape then Space). Tooltip. |
 | WPM readout | Shows gross. Click toggles `19.0` ↔ `19.0 / 22.8` (gross / active). Mouse wheel anywhere over the row: ±0.5. Wheel locked while dictation runs. Readout flashes briefly at 19 and 25. |
 | M · E · I | Slot buttons: Morning, Evening, International (see section 3). |
-| Zen | Toggle: show only the phrase panel and the button row. |
 | Mic | Opens the voices popup (Studio, Male, Female rows, as in the old Voices card). |
 | Gear | Settings. |
 
@@ -40,6 +39,15 @@ Removed from the page:
 - Navigation cluster: news back/forward, prev/repeat/next phrase. Keys cover them: `↑` `↓` news, `←` `R` `→` phrase.
 - News icon and the whole news panel, including the six category tabs, Latest/Previous chips, reload button and its prompt-sync dot.
 - View icon and the raw-text view. The hidden text box that stores a paste stays in the code.
+
+### Zen and block visibility
+
+- Zen button sits in the phrase panel's top-left corner (dim; blue when on). The voice-status dot stays top-right.
+- Zen on: everything except the phrase panel is hidden, the button row included. Keypad still works. The same corner button brings everything back.
+- Settings → Layout row: each block (Phrase list, Progress, Buttons, Phrase panel) keeps its drag handle and gets an eye toggle for permanent show/hide.
+  - Phrase panel and Buttons are locked on. Buttons must stay, or the gear (Settings) would be unreachable outside zen.
+  - The old "Hide List" toggle becomes the Phrase list's eye and is removed as a separate setting.
+- Zen is temporary (panel only); the eyes are the lasting layout.
 
 ## 3. Slots: Morning, Evening, International
 
@@ -111,7 +119,5 @@ Removed:
 
 ## 9. Still open
 
-- Zen: hide the progress bar and timer too, or keep them?
-- Settings "Hide List" toggle: remove, since zen covers it?
 - Session countdown: count only while dictation plays, or clock time from Start?
 - Mic icon turns red when a chosen voice is missing (line 767 already shows `—`): suggested, not yet confirmed.
