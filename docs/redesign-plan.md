@@ -97,7 +97,7 @@ Removed from the page:
 - Credit starts at 0 and unlocks a chunk every **interval** of writing; unused credit piles up.
 - Settings: `Unlock every [10] min → 1:20 each` (interval 5 / 10 / 15 / 30; chunk = break × interval ÷ writing time).
 - The last chunk arrives at the session's end, so usable credit is 20 minus one chunk (18:40 at 10 min). Accepted: the aim is to bank all credit and not pause at all.
-- Pause chip shows banked credit while writing, counts down while paused.
+- **Placement:** a credit chip (yellow outline) right after the green writing-time chip in the progress row, always visible. While paused, the phrase panel shows the pause countdown in large yellow digits in place of the phrase (where the eyes already are).
 - Credit used up: chip turns red and the chime plays. Pausing is never blocked; overspend shows in red (e.g. `−1:20`).
 
 ### Ending at the limit
