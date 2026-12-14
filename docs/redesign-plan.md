@@ -5,10 +5,9 @@ Build order: interactive mockup first, review, then the real `index.html`.
 
 ## 0. Rollback
 
-- V67 is kept two ways:
-  - Git tag `v67`: the exact repo state before the redesign.
-  - `versions/index-v67.html`: a copy of the page, also live on GitHub Pages at `/versions/index-v67.html`.
-- To go back: copy `versions/index-v67.html` over `index.html` and push, or `git checkout v67 -- index.html`.
+- V67 is kept as `versions/index-v67.html`, a copy of the page, also live on GitHub Pages at `/versions/index-v67.html`.
+- The last commit before the redesign is `1f5210a`. (A `v67` tag could not be pushed from the Claude session; it can be added on GitHub under Releases if wanted.)
+- To go back: copy `versions/index-v67.html` over `index.html` and push, or `git checkout 1f5210a -- index.html`.
 
 ## 1. Speed model
 
