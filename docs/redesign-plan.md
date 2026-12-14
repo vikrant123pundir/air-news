@@ -203,3 +203,13 @@ Removed:
 - Slot order: hold Ctrl and drag M, E or I in the button row (not during a session). The Settings row is gone.
 - Zen is the only thing that hides anything.
 - Open: the phrase panel still keeps the empty line where the running time was; it could shrink by about 35px.
+
+## 12. Settings rows, final (14 Dec, from the mockup)
+
+- Effort: five buttons `6 6.25 6.5 6.75 7`; the mouse wheel over the row moves one button at a time.
+- Pause: `[reading] + [break] = [total]`, a small grey icon over each number (book, cup, clock).
+- Unlock: five buttons `10 15 20 25 30`, each showing the break it unlocks underneath (e.g. `1:20`); wheel moves along the row. An old setting of 5 becomes 10.
+- Stopwatch row: amber delay (yellow dot, ms, steps of 50) and retry delay (red dot, s, steps of 0.25, 1 to 5 s) side by side, wheel only. Amber stays at least 0.25 s below red. The retry delay was fixed at 2 s before; it is now a setting.
+- Keys: group names in blue above the chips: Playback (Space, Esc), Phrase (← R →), News (↑ ↓), then reset.
+- Status light: hovering over it shows the old flow diagram again (off → ready → buffer → speak → write, retry), now with the amber time under "buffer" and the retry time under "retry", both live from the settings.
+- Chime plays in two cases only: while paused, when break credit reaches 0:00; and at the stop point when the limit is locked and STOP is off. Open: chime at 150 when unlocked? Separate sounds for the two cases?
