@@ -29,6 +29,7 @@ Build order: interactive mockup first, review, then the real `index.html`.
 | Stop | New stop icon (square): red while a session is running or paused, dim when idle. Resets to phrase 1, so restart = Stop then Play (Escape then Space). Tooltip. |
 | WPM readout | Shows gross. Click toggles `19.0` ↔ `19.0 / 22.8` (gross / active). Mouse wheel anywhere over the row: ±0.5. Wheel locked while dictation runs. Readout flashes briefly at 19 and 25. |
 | M · E · I | Slot buttons: Morning, Evening, International (see section 3). |
+| Zen | Hides or shows the phrase list (see Zen below). |
 | Mic | Opens the voices popup (Studio, Male, Female rows, as in the old Voices card). |
 | Gear | Settings. |
 
@@ -40,14 +41,13 @@ Removed from the page:
 - News icon and the whole news panel, including the six category tabs, Latest/Previous chips, reload button and its prompt-sync dot.
 - View icon and the raw-text view. The hidden text box that stores a paste stays in the code.
 
-### Zen and block visibility
+### Zen
 
-- Zen button sits in the phrase panel's top-left corner (dim; blue when on). The voice-status dot stays top-right.
-- Zen on: everything except the phrase panel is hidden, the button row included. Keypad still works. The same corner button brings everything back.
-- Settings → Layout row: each block (Phrase list, Progress, Buttons, Phrase panel) keeps its drag handle and gets an eye toggle for permanent show/hide.
-  - Phrase panel and Buttons are locked on. Buttons must stay, or the gear (Settings) would be unreachable outside zen.
-  - The old "Hide List" toggle becomes the Phrase list's eye and is removed as a separate setting.
-- Zen is temporary (panel only); the eyes are the lasting layout.
+- Zen button in the button row (before the mic). Its only job: hide or show the phrase list.
+- Hidden, not removed: `visibility: hidden` (as the old Hide List, line 114), so the list keeps its space and the phrase panel never moves.
+- Zen state is remembered across sessions.
+- Purpose: build the habit of watching the phrase panel, not the list. Progress row and buttons always stay visible.
+- Removed as redundant: the Settings "Hide List" toggle. No new Settings row; the Layout row stays plain reordering (no eye toggles).
 
 ## 3. Slots: Morning, Evening, International
 
