@@ -27,11 +27,13 @@ Build order: interactive mockup first, review, then the real `index.html`.
 |---|---|
 | Play / Pause | One toggle replaces Start and Pause. No outline in any state. Idle: green ▶ (first start). Running: yellow ❚❚. Paused: yellow ▶ (resume mid-session). The icon always shows the action a click will do. Tooltip names it ("Start from phrase 1", "Pause", "Resume from phrase N"). Same as the Space key. |
 | Stop | New stop icon (square): red while a session is running or paused, dim when idle. Resets to phrase 1, so restart = Stop then Play (Escape then Space). Tooltip. |
-| WPM readout | Shows gross. Click toggles `19.0` ↔ `19.0 / 22.8` (gross / active). Mouse wheel anywhere over the row: ±0.5. Wheel locked while dictation runs. Readout flashes briefly at 19 and 25. |
-| M · E · I | Slot buttons: Morning, Evening, International (see section 3). |
+| WPM readout | Shows gross. Click toggles `19.0` ↔ `19.0 / 22.8` (gross / active). Mouse wheel over the readout only: ±0.5. Wheel locked while dictation runs. Readout flashes briefly at 19 and 25. |
+| M · E · I | Slot buttons in the Slot order set in Settings. Mouse wheel over them cycles the viewed slot (same as left click). See section 3. |
 | Zen | Hides or shows the phrase list (see Zen below). |
 | Mic | Opens the voices popup (Studio, Male, Female rows, as in the old Voices card). |
 | Gear | Settings. |
+
+Grouping: four groups with a wider gap between them (about 20px vs 8px): transport (Play/Pause, Stop) · speed (WPM) · content (M E I) · view and setup (Zen, Mic, Gear).
 
 Removed from the page:
 
