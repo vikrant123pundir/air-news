@@ -1,0 +1,119 @@
+# Redesign plan: V67 → V68
+
+Agreed in chat on 13–14 Dec 2026. Nothing below is built yet except section 8 (prompts).
+Build order: interactive mockup first, review, then the real `index.html`.
+
+## 0. Rollback
+
+- V67 is kept two ways:
+  - Git tag `v67`: the exact repo state before the redesign.
+  - `versions/index-v67.html`: a copy of the page, also live on GitHub Pages at `/versions/index-v67.html`.
+- To go back: copy `versions/index-v67.html` over `index.html` and push, or `git checkout v67 -- index.html`.
+
+## 1. Speed model
+
+- The value you set is **gross WPM**: the average over the whole 180-minute exam, pauses included.
+- The tool dictates at **active WPM** = gross × 180 ÷ (180 − pause).
+  - Example: gross 19.0, pause 30 → active 22.8.
+- Exam length fixed at 180 minutes.
+- Word effort default **6.5** (toggle 6 / 6.5 in Settings).
+- Gross range **19 to 25**, step **0.5**. Start value **19.0**.
+  - Derived from the 13 Dec session: 25 WPM at effort 6 → 23.08 at 6.5 → 19.23 gross → rounded down to 19.0.
+  - On first load after the update, the saved `lpd_wpm` (active, at the saved effort) is converted the same way: to effort 6.5, then to gross, then rounded down to the nearest 0.5.
+- Fix: the session start reads WPM with `parseInt` (line 836). Change to `parseFloat`, or 0.5 steps are cut off.
+
+## 2. Button row (`.btns`)
+
+| Item | Behaviour |
+|---|---|
+| Start | Icon `i-play`, green. Tooltip. |
+| Pause / Resume | New pause icon (two bars), yellow. Shows `i-play` in yellow while paused (replaces the "Resume" text, line 1009). Tooltip. |
+| Stop | New stop icon (square), red. Tooltip. |
+| WPM readout | Shows gross. Click toggles `19.0` ↔ `19.0 / 22.8` (gross / active). Mouse wheel anywhere over the row: ±0.5. Wheel locked while dictation runs. Readout flashes briefly at 19 and 25. |
+| M · E · I | Slot buttons: Morning, Evening, International (see section 3). |
+| Zen | Toggle: show only the phrase panel and the button row. |
+| Mic | Opens the voices popup (Studio, Male, Female rows, as in the old Voices card). |
+| Gear | Settings. |
+
+Removed from the page:
+
+- Top card row (`.controls`: Voices, WPM, Word Effort cards) and the WPM slider.
+- Copy, paste, trash buttons (shortcuts used instead; pasting replaces old text anyway).
+- Navigation cluster: news back/forward, prev/repeat/next phrase. Keys cover them: `↑` `↓` news, `←` `R` `→` phrase.
+- News icon and the whole news panel, including the six category tabs, Latest/Previous chips, reload button and its prompt-sync dot.
+- View icon and the raw-text view. The hidden text box that stores a paste stays in the code.
+
+## 3. Slots: Morning, Evening, International
+
+- Three slots, stored separately.
+- **Left click** on M, E or I: view that slot's phrases.
+- **Right click** on the button, or **Ctrl+C** while viewing the slot: fetch the latest source fresh and copy it with its prompt.
+  - Ctrl+C does this only when no text is selected and the cursor is not in a text box; otherwise normal copy.
+  - Fresh means: skip the tool's day cache (`loadTab`, line 1499) and add `?t=` to the address to get past GitHub's ~5-minute file cache.
+  - Sync the prompts from GitHub before copying.
+  - Button shows ✓ for 1 s on success, red ✕ on failure (the old code showed the trash icon on failure).
+  - Clipboard needs a recent click: if a slow fetch makes the copy fail, the first click loads the text and a second click copies it. Check timing in the mockup.
+- **Ctrl+V** pastes the LLM output into the slot being viewed. Prompts unchanged, no slot marker.
+- **Paste check:** compare the paste with that slot's fetched source text.
+  - Warn if the paste matches another slot's source better ("this looks like Evening").
+  - Warn if part of the source is missing, with coverage (e.g. "92% of the source").
+  - No warning when fine; the button shows a brief ✓.
+- **Button states:** dim = empty, coloured = loaded, ring = playing now, red dot = that slot's prompt failed to sync.
+- **Sources (always the latest):**
+  - Morning, Evening: latest bulletin from the repo's `data/` files, written by the GitHub Action.
+  - International: **yesterday's full IST day** from AIR's open feed (currently `fetchCategory` asks for today from 00:00 IST, line 1446).
+- **Play order:** Morning → Evening → International. **No loop.** A session ends when the text ends.
+
+### Timing facts (for reference)
+
+- Morning bulletin stamped 8:15 AM IST, Evening 9:00 PM IST, every day.
+- GitHub Action runs at about 9:30 AM and 11:00 AM IST, 10:00 PM and 11:30 PM IST (often 10–30 min late). Practising before about 10:00 AM gives yesterday's Morning.
+- The Action can also be run by hand on GitHub: Actions → Fetch AIR bulletins → Run workflow.
+- International stories are posted through the day (8:15 AM to 8:15 PM on 12 Dec).
+
+## 4. Session limit
+
+- Limit = 180 − pause minutes (150 at pause 30).
+- If the text is still going at the limit: **stop** or **chime**, chosen in Settings.
+
+## 5. Settings (gear) changes
+
+Added:
+
+- **Effort:** toggle 6 / 6.5, default 6.5.
+- **Pause:** stepper 0–30 minutes, step 5. Internal name `examBuf`, on-screen label `pause`, own icon (the amber row already uses the timer icon; the amber-light "buffer" is a different setting).
+- **At limit:** toggle stop / chime.
+- **Chime sound:** 3–4 tones generated with the existing audio engine (no sound files), each with a ▶ preview.
+- **Chime volume:** stepper.
+
+Kept:
+
+- Prompt copy buttons (Categories, Bulletins) and the GitHub link.
+- Prompts also sync when Settings opens, so these buttons always copy the latest.
+
+Removed:
+
+- Raw-text view.
+
+## 6. Layout reordering
+
+- Rows go from 5 (`cards, area, prog, btns, panel`) to 4 (no `cards`).
+- The saved order `lpd_order` currently must have exactly 5 entries, else it resets. Convert it: keep the saved order minus `cards`.
+
+## 7. Prompt sync points
+
+- Page load (exists).
+- Every M / E / I fetch-and-copy (new).
+- Settings opens (new).
+- The news-panel and Reload sync points go away with the panel.
+
+## 8. Prompts (done)
+
+- Commit `1f5210a`: both prompts use a 10-word heading limit; the categories prompt also asks for the output in a text block.
+
+## 9. Still open
+
+- Zen: hide the progress bar and timer too, or keep them?
+- Settings "Hide List" toggle: remove, since zen covers it?
+- Session countdown: count only while dictation plays, or clock time from Start?
+- Mic icon turns red when a chosen voice is missing (line 767 already shows `—`): suggested, not yet confirmed.
