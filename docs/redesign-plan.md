@@ -119,10 +119,10 @@ Removed from the page:
 ### Progress row (global)
 
 - The bar shows the whole session across all loaded slots, in Slot order; viewing another slot does not change it.
-- A thin coloured strip under the bar per slot (Morning yellow, Evening blue, International green), sized by its estimated time; a dark tick where each next slot starts.
-- A white mark at the session limit (e.g. 150 min), shown whenever the text runs longer than the limit.
+- The bar itself is split into one segment per slot (Morning yellow, Evening blue, International green), sized by its estimated time, with a small gap where each next slot starts. Unplayed part: the slot colour dimmed; played part: the slot colour solid.
+- A white mark, a little taller than the bar, at the session limit (e.g. 150 min), shown whenever the text runs longer than the limit.
 - News chip: playing slot and news number (e.g. `M 3/16`). %, writing time and credit are for the whole session.
-- Limit chip: shows the total text time of all slots (e.g. `165:00`). Left click locks it at the limit (`🔒 150:00`, white outline); click again to unlock. Rounding to a news boundary (25/75) applies on top when locked.
+- Limit chip: shows the total text time of all slots (e.g. `165:00`). Left click locks it at the limit (`150:00`, white text and outline, no icon, so the chip never changes width); click again to unlock. Rounding to a news boundary (25/75) applies on top when locked.
 - Viewed slot details go in the slot button's tooltip (e.g. "Evening · 15 news · about 85 min").
 
 ## 5. Settings (gear) changes
