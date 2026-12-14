@@ -77,10 +77,42 @@ Removed from the page:
 - The Action can also be run by hand on GitHub: Actions → Fetch AIR bulletins → Run workflow.
 - International stories are posted through the day (8:15 AM to 8:15 PM on 12 Dec).
 
-## 4. Session limit
+## 4. Session limit, pause split and break credit
 
-- Limit = 180 − pause minutes (150 at pause 30).
-- If the text is still going at the limit: **stop** or **chime**, chosen in Settings.
+### Pause split (Settings)
+
+- Formula row: `Pause [10] + [20] = 30m` (Reading + Break = Pause total), each part editable, steps of 5. Tooltips: Reading = counted in speed and session length only; Break = earned while writing.
+
+| Calculation | Uses | At 10 + 20 |
+|---|---|---|
+| Gross ↔ active WPM | Total (30) | 19.0 gross → 22.8 active |
+| Session limit = 180 − total | Total (30) | 150 minutes |
+| Starting break credit | none | 0:00 |
+| Earn rate | Break (20) | 20 ÷ 150 × interval |
+| Most credit ever available | Break (20) | 20:00 |
+
+### Break credit
+
+- Two clocks, never both running: **writing clock** (green, only while dictation plays) and **pause clock** (only while paused).
+- Credit starts at 0 and unlocks a chunk every **interval** of writing; unused credit piles up.
+- Settings: `Unlock every [10] min → 1:20 each` (interval 5 / 10 / 15 / 30; chunk = break × interval ÷ writing time).
+- The last chunk arrives at the session's end, so usable credit is 20 minus one chunk (18:40 at 10 min). Accepted: the aim is to bank all credit and not pause at all.
+- Pause chip shows banked credit while writing, counts down while paused.
+- Credit used up: chip turns red and the chime plays. Pausing is never blocked; overspend shows in red (e.g. `−1:20`).
+
+### Ending at the limit
+
+- The tool knows every phrase's time in advance. When the limit falls inside a news item:
+  - in its first 25%: end at the end of the previous news item;
+  - after 25%: finish the news item.
+- With 5-minute bulletin stories, sessions end between about 149 and 154 minutes.
+- At that point: stop or chime (see open items for where this is chosen).
+
+### Where Play starts
+
+- From idle or after Stop: first slot in Slot order, phrase 1.
+- Click a phrase in the list to start from it; playback then continues through the following slots.
+- After Pause: resumes where it stopped.
 
 ## 5. Settings (gear) changes
 
@@ -88,7 +120,6 @@ Added:
 
 - **Effort:** toggle 6 / 6.5, default 6.5.
 - **Pause:** stepper 0–30 minutes, step 5. Internal name `examBuf`, on-screen label `pause`, own icon (the amber row already uses the timer icon; the amber-light "buffer" is a different setting).
-- **At limit:** toggle stop / chime.
 - **Chime sound:** 3–4 tones generated with the existing audio engine (no sound files), each with a ▶ preview.
 - **Chime volume:** stepper.
 
@@ -119,5 +150,7 @@ Removed:
 
 ## 9. Still open
 
-- Session countdown: count only while dictation plays, or clock time from Start?
+- Progress bar split into coloured M / E / I segments, with a limit marker?
+- Limit chip as the control (left click limit on/off, right click Stop ↔ Chime), replacing a Settings row?
+
 - Mic icon turns red when a chosen voice is missing (line 767 already shows `—`): suggested, not yet confirmed.
