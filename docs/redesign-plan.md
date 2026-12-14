@@ -229,3 +229,6 @@ AIR's layout varies: some Morning bulletins write "TODAY'S NEWSPAPERS HEADLINES:
 - Effort buttons are now `5 5.25 5.5 5.75 6` (were 6 to 7), so the WPM readout can be set in real words and compared with published (UPSC) figures. Measured word length: 5.49 letters per word in toppers' handwritten copies, 5.41 in typed model answers, 5.4 in the AIR bulletins.
 - The margin goes into the WPM target, not into effort.
 - A saved effort above 6 becomes 6; any other unknown value becomes 5.5. New default 5.5.
+## 15. Gross WPM range 20–30 (14 Dec)
+
+- Mouse wheel range 20 to 30 in 0.5 steps (was 19–25). A saved value outside is moved to the nearest end. Above about 28.5 gross (effort 5.5, pause 30) is beyond the measured handwriting ceiling: headroom, not a target.
