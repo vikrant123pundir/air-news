@@ -223,3 +223,9 @@ AIR's layout varies: some Morning bulletins write "TODAY'S NEWSPAPERS HEADLINES:
 - The script ends at the next list, or at a short line with "today's newspapers" / "headlines once again"; a short all-capitals heading line right before that end is dropped.
 - Units split at `<><><>` when there are at least 3; otherwise one unit per paragraph.
 - Checked on all 14 stored bulletins: the 8 old-layout ones give exactly the same output as before; the 6 others lose the stray heading unit and (Evening) regain the headline list.
+
+## 14. Effort range 5 to 6 (14 Dec)
+
+- Effort buttons are now `5 5.25 5.5 5.75 6` (were 6 to 7), so the WPM readout can be set in real words and compared with published (UPSC) figures. Measured word length: 5.49 letters per word in toppers' handwritten copies, 5.41 in typed model answers, 5.4 in the AIR bulletins.
+- The margin goes into the WPM target, not into effort.
+- A saved effort above 6 becomes 6; any other unknown value becomes 5.5. New default 5.5.

@@ -292,7 +292,7 @@
     </div>
 
     <div class="pop" id="gearPop">
-        <div class="srow" id="effRow"><span class="lead"><svg class="ic"><use href="#i-type"/></svg></span><button class="tog ef" data-v="6">6</button><button class="tog ef" data-v="6.25">6.25</button><button class="tog ef" data-v="6.5">6.5</button><button class="tog ef" data-v="6.75">6.75</button><button class="tog ef" data-v="7">7</button></div>
+        <div class="srow" id="effRow"><span class="lead"><svg class="ic"><use href="#i-type"/></svg></span><button class="tog ef" data-v="5">5</button><button class="tog ef" data-v="5.25">5.25</button><button class="tog ef" data-v="5.5">5.5</button><button class="tog ef" data-v="5.75">5.75</button><button class="tog ef" data-v="6">6</button></div>
         <div class="srow"><span class="lead"><svg class="ic"><use href="#i-pause2"/></svg></span><div class="nbmid col" id="readBox"><svg class="ic"><use href="#i-book"/></svg><b id="readVal" style="color:var(--grey)">10</b></div><span class="op">+</span><div class="nbmid col" id="brkBox"><svg class="ic"><use href="#i-cup"/></svg><b id="brkVal" style="color:var(--yellow)">20</b></div><span class="op">=</span><div class="nbmid col" id="totBox"><svg class="ic"><use href="#i-clock"/></svg><b id="pauseTxt" style="color:#fafafa">30</b></div></div>
         <div class="srow" id="ivRow"><span class="lead"><svg class="ic"><use href="#i-unlock"/></svg></span><button class="tog two iv" data-v="10"><span>10</span><i></i></button><button class="tog two iv" data-v="15"><span>15</span><i></i></button><button class="tog two iv" data-v="20"><span>20</span><i></i></button><button class="tog two iv" data-v="25"><span>25</span><i></i></button><button class="tog two iv" data-v="30"><span>30</span><i></i></button></div>
         <div class="srow"><span class="lead"><svg class="ic"><use href="#i-bell"/></svg></span><button class="tog ch" data-c="bell">Bell</button><button class="tog ch" data-c="beep">Beep</button><button class="tog ch" data-c="rise">Rise</button><button class="tog ch" data-c="gong">Gong</button><button class="tog ch" data-c="ding">Ding</button></div>
@@ -356,7 +356,7 @@
     const esc = s => s.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
     // --- SPEED: gross WPM over the 180-minute exam; the voice runs at active WPM ---
-    const cfg = Object.assign({ gross: null, showActive: false, effort: 6.5, read: 10, brk: 20, iv: 10, chime: 'bell', vol: 60, limitOn: false }, store.get('lpd_v68', {}));
+    const cfg = Object.assign({ gross: null, showActive: false, effort: 5.5, read: 10, brk: 20, iv: 10, chime: 'bell', vol: 60, limitOn: false }, store.get('lpd_v68', {}));
     if (cfg.gross == null) {                                    // first load: old active WPM at the old effort -> effort 6.5 -> gross, rounded down to 0.5
         const w = parseFloat(localStorage.getItem('lpd_wpm')), a = parseFloat(localStorage.getItem('lpd_awl')) || 6;
         cfg.gross = w > 0 ? Math.min(25, Math.max(19, Math.floor(w * a / 6.5 * (EXAM - 30) / EXAM * 2) / 2)) : 19;
@@ -1215,8 +1215,8 @@
         $('volTxt').textContent = cfg.vol;
     }
     const setCfg = (o, speed) => { Object.assign(cfg, o); saveCfg(); if (speed) onSpeedChange(); else { renderSettings(); renderProgress(); } };
-    const EFFORTS = [6, 6.25, 6.5, 6.75, 7], UNLOCKS = [10, 15, 20, 25, 30];
-    if (!EFFORTS.includes(cfg.effort)) cfg.effort = 6.5;
+    const EFFORTS = [5, 5.25, 5.5, 5.75, 6], UNLOCKS = [10, 15, 20, 25, 30];
+    if (!EFFORTS.includes(cfg.effort)) cfg.effort = cfg.effort > 6 ? 6 : 5.5;
     if (!UNLOCKS.includes(cfg.iv)) cfg.iv = UNLOCKS.reduce((a, b) => Math.abs(b - cfg.iv) < Math.abs(a - cfg.iv) ? b : a);
     const stepIn = (list, cur, n) => list[Math.min(list.length - 1, Math.max(0, list.indexOf(cur) + n))];
     document.querySelectorAll('#gearPop .ef').forEach(b => b.onclick = () => { setCfg({ effort: +b.dataset.v }, true); b.blur(); });
