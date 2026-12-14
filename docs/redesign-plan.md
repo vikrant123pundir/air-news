@@ -123,7 +123,8 @@ Removed from the page:
 - A small white notch (▼) just above the bar at the session limit (e.g. 150 min), shown whenever the text runs longer than the limit. It sits outside the bar so it never covers the labels.
 - News chip: playing slot and news number (e.g. `M 3/16`). %, writing time and credit are for the whole session.
 - Limit chip: shows the total text time of all slots (e.g. `165:00`). Left click locks it at the limit (`150:00`, white text and outline, no icon, so the chip never changes width); click again to unlock. Rounding to a news boundary (25/75) applies on top when locked.
-- Rule: everything needed while writing is visible without hovering. Each segment carries a label inside the bar, right-aligned so the fill reaches it last: news count and minutes, no slot letter (e.g. `16 news · 83m`); two-tone text: black where the solid fill lies under it, white over the dim part, switching exactly at the fill edge (label drawn twice, the black copy clipped to the fill). Label side (left or right) still being compared; the bar is 18px tall to fit it. Tooltips only explain, they never hold information found nowhere else.
+- Rule: everything needed while writing is visible without hovering. Tooltips only explain, they never hold information found nowhere else.
+- Bar is thin (8px), plain coloured segments with no text on them. Each segment's label (news count and minutes, e.g. `16 news · 83m`) sits just below the bar in small grey text, aligned to the segment's start, so the fill never touches it (labels outside the track, as in Material and Apple guidelines). Being compared against the older inside-the-bar two-tone label.
 
 ## 5. Settings (gear) changes
 
