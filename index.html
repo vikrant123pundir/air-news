@@ -363,10 +363,10 @@
     const cfg = Object.assign({ gross: null, showActive: false, effort: 5.5, read: 10, brk: 20, iv: 10, chime: 'bell', vol: 60, limitOn: false }, store.get('lpd_v68', {}));
     if (cfg.gross == null) {                                    // first load: old active WPM at the old effort -> effort 6.5 -> gross, rounded down to 0.5
         const w = parseFloat(localStorage.getItem('lpd_wpm')), a = parseFloat(localStorage.getItem('lpd_awl')) || 6;
-        cfg.gross = w > 0 ? Math.min(30, Math.max(20, Math.floor(w * a / 5.5 * (EXAM - 30) / EXAM * 2) / 2)) : 20;
+        cfg.gross = w > 0 ? Math.min(27, Math.max(20, Math.floor(w * a / 5.5 * (EXAM - 30) / EXAM * 2) / 2)) : 20;
         cfg.effort = 5.5;
     }
-    if (cfg.gross < 20 || cfg.gross > 30) cfg.gross = Math.min(30, Math.max(20, cfg.gross));      // range 20–30
+    if (cfg.gross < 20 || cfg.gross > 27) cfg.gross = Math.min(27, Math.max(20, cfg.gross));      // range 20–27
     const saveCfg = () => store.set('lpd_v68', cfg);
     saveCfg();
     const pauseTot = () => cfg.read + cfg.brk;
@@ -854,9 +854,9 @@
     $('ppBtn').onclick = (e) => { playPause(); e.currentTarget.blur(); };
     $('stopBtn').onclick = (e) => { if (active) stopSession(); e.currentTarget.blur(); };
 
-    // --- WPM READOUT: gross; click shows active too; mouse wheel ±0.5 (20–30), locked while dictation runs ---
+    // --- WPM READOUT: gross; click shows active too; mouse wheel ±0.5 (20–27), locked while dictation runs ---
     // benchmarks in real words (about 5.5 letters each): 22.2 gross = a 4,000-word paper in 180 min; 25 = serious aspirants (4,500 words)
-    const WPM_LO = 20, WPM_HI = 30, NEED = 22.2, GOOD = 25;
+    const WPM_LO = 20, WPM_HI = 27, NEED = 22.2, GOOD = 25;
     function renderStanding() {
         const k = 5.5 / cfg.effort, cl = v => Math.min(WPM_HI, Math.max(WPM_LO, v)), need = cl(NEED * k), good = cl(GOOD * k);
         const z = $('wpmZones').children;
@@ -880,7 +880,7 @@
             acc -= e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
             const n = Math.trunc(acc / 100); if (!n) return; acc -= n * 100;          // one mouse-wheel notch = one step
             if (active && !isPaused) { flashWPM(); return; }
-            const g = Math.min(30, Math.max(20, cfg.gross + n * 0.5));
+            const g = Math.min(27, Math.max(20, cfg.gross + n * 0.5));
             if (g === cfg.gross) { flashWPM(); return; }
             cfg.gross = g; saveCfg(); onSpeedChange();
         }, { passive: false });
