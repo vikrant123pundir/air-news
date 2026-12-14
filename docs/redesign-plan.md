@@ -215,3 +215,11 @@ Removed:
 - Limit, settled: the time chip's white outline is the stop switch. Outline ON = dictation stops at the stop point, no sound. Outline OFF = the chime plays once as playback passes the white line, and dictation goes on. The STOP button is gone.
 - Chime plays in two cases only: outline OFF at the white line, and while paused when break credit reaches 0:00. One sound for both (the state tells them apart). No chime when a pause starts.
 - Bell row: five sounds `BELL BEEP RISE GONG DING` (DING = two notes, high then low), lined up with the five-button rows above.
+
+## 13. Bulletin parser, made layout-proof (14 Dec)
+
+AIR's layout varies: some Morning bulletins write "TODAY'S NEWSPAPERS HEADLINES:-" instead of "For a look at today's newspapers", and some Evening bulletins have no `<><><>` separators (13 and 9 Dec) or only one (12 Dec). The page itself has no better structure (the whole bulletin is one `entry-content` block, which is what the repo stores).
+- Headlines = every list before the first story; if there are no lists, the lines up to the first separator.
+- The script ends at the next list, or at a short line with "today's newspapers" / "headlines once again"; a short all-capitals heading line right before that end is dropped.
+- Units split at `<><><>` when there are at least 3; otherwise one unit per paragraph.
+- Checked on all 14 stored bulletins: the 8 old-layout ones give exactly the same output as before; the 6 others lose the stray heading unit and (Evening) regain the headline list.

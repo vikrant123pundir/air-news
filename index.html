@@ -943,7 +943,8 @@
     }
     const norm = s => s.replace(/[ ​]/g, ' ').replace(/\s+/g, ' ').trim();
     const isMarker = t => /^[<>\s]+$/.test(t) && t.includes('<') && t.includes('>');
-    const STOP = /FOR A LOOK AT TODAY.?S NEWSPAPERS|HEADLINES ONCE AGAIN/i;
+    const END_LINE = /TODAY.?S NEWSPAPER|HEADLINES ONCE AGAIN/i;                 // the newspaper review or the headlines repeat ends the script
+    const shortLine = t => t.split(/\s+/).length <= 12;
     function collectBlocks(root) {
         const out = [];
         const BLOCK = 'p,ol,ul,li,h1,h2,h3,h4,h5,h6,div,table,section,article';
@@ -964,25 +965,33 @@
         })(root);
         return out;
     }
+    // AIR's layout varies from day to day, so the page's lists mark the script first and the wording backs them up:
+    // headlines = every list before the first story; the script ends at the next list or at a short "today's newspapers" /
+    // "headlines once again" line; units split at <><><> when there are at least 3 of them, otherwise one unit per paragraph
     function parseUnits(blocks) {
-        const hs = blocks.findIndex(b => b.t && /^THE HEADLINES/i.test(b.t));
+        const hs = blocks.findIndex(b => b.t && /^THE HEADLINES/i.test(b.t) && !/ONCE AGAIN/i.test(b.t));
         if (hs > 0) blocks = blocks.slice(hs);
-        const end = blocks.findIndex(b => b.t && STOP.test(b.t));
-        if (end >= 0) blocks = blocks.slice(0, end);
-        const fm = blocks.findIndex(b => b.t && isMarker(b.t));
-        const headlines = [];
-        (fm < 0 ? [] : blocks.slice(0, fm)).forEach(b => {
-            if (b.list) headlines.push(...b.list);
-            else if (!/^THE HEADLINES/i.test(b.t)) headlines.push(b.t.replace(/^\d+[.)]\s*/, ''));
-        });
-        let units = [], cur = [];
-        blocks.slice(fm + 1).forEach(b => {
-            if (b.list) return;
-            if (isMarker(b.t)) { if (cur.length) units.push(cur); cur = []; }
-            else if (fm >= 0 || !/^THE HEADLINES/i.test(b.t)) cur.push(b.t);
-        });
-        if (cur.length) units.push(cur);
-        if (fm < 0) units = blocks.filter(b => b.t).map(b => [b.t]);
+        let i = 0; const headlines = [];
+        if (blocks[0] && blocks[0].t && /^THE HEADLINES/i.test(blocks[0].t)) i = 1;
+        while (i < blocks.length && (blocks[i].list || isMarker(blocks[i].t || ''))) { if (blocks[i].list) headlines.push(...blocks[i].list); i++; }
+        if (!headlines.length) {                                  // no lists: headlines are the lines up to the first separator
+            const fm = blocks.findIndex((b, k) => k >= i && b.t && isMarker(b.t));
+            if (fm > i && fm - i <= 15) { blocks.slice(i, fm).forEach(b => { if (b.t) headlines.push(b.t.replace(/^\d+[.)]\s*/, '')); }); i = fm + 1; }
+        }
+        let end = blocks.length;
+        for (let k = i; k < blocks.length; k++) {
+            const b = blocks[k];
+            if (b.list || (b.t && shortLine(b.t) && END_LINE.test(b.t))) { end = k; break; }
+        }
+        // drop separators and a short all-capitals heading line sitting right before the end
+        while (end > i && blocks[end - 1].t && (isMarker(blocks[end - 1].t) || (shortLine(blocks[end - 1].t) && /[A-Z]/.test(blocks[end - 1].t) && blocks[end - 1].t === blocks[end - 1].t.toUpperCase()))) end--;
+        const body = blocks.slice(i, end).filter(b => b.t);
+        let units = [];
+        if (body.filter(b => isMarker(b.t)).length >= 3) {
+            let cur = [];
+            body.forEach(b => { if (isMarker(b.t)) { if (cur.length) units.push(cur); cur = []; } else cur.push(b.t); });
+            if (cur.length) units.push(cur);
+        } else units = body.filter(b => !isMarker(b.t)).map(b => [b.t]);
         return { headlines, units };
     }
     function htmlToBlocks(html) {
