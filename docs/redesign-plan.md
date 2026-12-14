@@ -120,7 +120,7 @@ Removed from the page:
 
 - The bar shows the whole session across all loaded slots, in Slot order; viewing another slot does not change it.
 - The bar itself is split into one segment per slot (Morning yellow, Evening blue, International green), sized by its estimated time, with a small gap where each next slot starts. Unplayed part: the slot colour dimmed; played part: the slot colour solid.
-- A white mark, a little taller than the bar, at the session limit (e.g. 150 min), shown whenever the text runs longer than the limit.
+- A small white notch (▼) just above the bar at the session limit (e.g. 150 min), shown whenever the text runs longer than the limit. It sits outside the bar so it never covers the labels.
 - News chip: playing slot and news number (e.g. `M 3/16`). %, writing time and credit are for the whole session.
 - Limit chip: shows the total text time of all slots (e.g. `165:00`). Left click locks it at the limit (`150:00`, white text and outline, no icon, so the chip never changes width); click again to unlock. Rounding to a news boundary (25/75) applies on top when locked.
 - Rule: everything needed while writing is visible without hovering. Each segment carries a label inside the bar, right-aligned so the fill reaches it last: news count and minutes, no slot letter (e.g. `16 news · 83m`); white text with a dark outline so it stays readable over the solid fill; the bar is 18px tall to fit it. Tooltips only explain, they never hold information found nowhere else.
