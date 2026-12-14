@@ -33,7 +33,7 @@ Build order: interactive mockup first, review, then the real `index.html`.
 | Mic | Opens the voices popup (Studio, Male, Female rows, as in the old Voices card). |
 | Gear | Settings. |
 
-Grouping: four groups with a wider gap between them (about 20px vs 8px): transport (Play/Pause, Stop) · speed (WPM) · content (M E I) · view and setup (Zen, Mic, Gear).
+Spacing: all buttons evenly spaced (8px), no extra gaps between groups.
 
 Removed from the page:
 
