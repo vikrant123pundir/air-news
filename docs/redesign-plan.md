@@ -185,3 +185,21 @@ Removed:
 - **Hide Time** now keeps the countdown's space (hidden, not removed), like Zen.
 - **Settings keep** the old rows too: Hide (Time, Bar, speaker Lines), Bar colour, Amber after, Keys.
 - **Storage:** the 4-row layout is saved as `lpd_order4` and the new settings as `lpd_v68`, so V67's own keys stay valid for rollback. The old single text moved to Morning on first load.
+
+## 11. Settings panel, reworked (14 Dec, after review)
+
+- Back to the V67 look: one column, an icon leads each row, 40px uppercase toggles. No text labels, no tooltips.
+- Rows, top to bottom:
+  - Effort (T icon): `6 | 6.5`.
+  - Pause (two bars): `[reading] + [break] = [total] m`. The total stays put while the split moves: wheel on Break moves Reading the other way, and the other way round. Wheel on the total changes the total (Break kept, Reading takes the change). Steps of 5, total 0–60.
+  - Unlock (open lock): `5 10 15 30` and the chunk (e.g. `1:20`).
+  - At limit + chime (flag): `STOP BELL BEEP RISE GONG`. STOP on (red) = session stops at the limit; off = the chosen sound plays at the limit. The sound also plays when break credit runs out.
+  - Volume (speaker): wheel only.
+  - Amber after (timer): wheel ±50, or type.
+  - Prompts (file): Categories, Bulletins, GitHub.
+  - Keys (keyboard): one row `Space Esc ← R → ↑ ↓` plus reset; click a key to set a new one.
+- No − / + buttons anywhere: values change with the mouse wheel.
+- Removed and fixed for good: the Hide row (running time never shown, bar always on), the bar colour row (always grey), speaker lines always shown, the Layout row (order fixed: phrase list, progress, buttons, phrase panel).
+- Slot order: hold Ctrl and drag M, E or I in the button row (not during a session). The Settings row is gone.
+- Zen is the only thing that hides anything.
+- Open: the phrase panel still keeps the empty line where the running time was; it could shrink by about 35px.

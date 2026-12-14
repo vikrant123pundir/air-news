@@ -92,44 +92,35 @@
         #micPop { right: 52px; width: 560px; padding: 10px; }
         #micPop.open { display: flex; flex-direction: column; gap: 8px; }
 
-        /* ---- settings ---- */
-        .scol { display: flex; flex-direction: column; gap: 12px; min-width: 0; font-size: 13px; color: #aaa; }
-        .srow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; }
-        .sblock { display: flex; flex-direction: column; gap: 6px; }
-        .sctl { display: flex; gap: 6px; align-items: center; }
-        .pill { padding: 6px 12px; border-radius: 6px; font: 700 12px 'Inter', sans-serif; border: 1px solid #2a2a2a; background: #1a1a1a; color: #888; }
-        .pill.on { color: var(--pc, var(--accent)); border-color: var(--pc, var(--accent)); background: rgba(59,130,246,0.14); }
-        .pill.sm { padding: 5px 9px; }
-        .pill .ic { width: 13px; height: 13px; margin-right: 4px; vertical-align: -2px; }
-        .stp { width: 24px; height: 26px; padding: 0; border-radius: 5px; background: #1a1a1a; border: 1px solid #333; color: #ccc; display: inline-flex; align-items: center; justify-content: center; }
-        .stp .ic { width: 13px; height: 13px; }
-        .stp:hover, .pill:hover { border-color: var(--accent); }
-        .num { min-width: 28px; text-align: center; font: 700 13px 'Monaco', monospace; }
-        .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-        .grid2 .pill { text-align: left; }
-        .sw { width: 52px; height: 30px; display: flex; align-items: center; justify-content: center; gap: 4px; background: #151515; border: 1px solid #2a2a2a; border-radius: 6px; padding: 0; }
-        .sw.on { border-color: var(--accent); background: rgba(59,130,246,0.12); }
-        .sw i { width: 9px; height: 9px; border-radius: 50%; display: block; }
-        #bufInput { width: 52px; background: #151515; border: 1px solid #333; border-radius: 5px; height: 26px; box-sizing: border-box; color: #ddd; text-align: center; font: 700 13px 'Monaco', monospace; outline: none; -moz-appearance: textfield; }
-        #bufInput::-webkit-inner-spin-button, #bufInput::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-        .dlist { display: flex; flex-direction: column; gap: 6px; }
-        .ditem { position: relative; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; background: #141414; border: 1px solid #222; border-radius: 6px; color: #ccc; cursor: grab; user-select: none; }
-        .ditem .grip { color: #555; font-size: 14px; }
-        .ditem .ic { width: 15px; height: 15px; color: #777; }
-        .ditem .bar4 { width: 4px; height: 16px; border-radius: 2px; }
-        .ditem.lock { opacity: 0.45; cursor: default; }
-        .ditem.lift { opacity: 0.4; border-color: var(--accent); }
-        .ditem.before::before, .ditem.after::after { content: ''; position: absolute; left: 3px; right: 3px; height: 3px; border-radius: 2px; background: var(--accent); }
-        .ditem.before::before { top: -5px; } .ditem.after::after { bottom: -5px; }
-        .kgrid { display: grid; grid-template-columns: 44px repeat(3, minmax(0, 1fr)); gap: 6px 8px; align-items: center; }
-        .kgrp { font-size: 0.7rem; font-weight: 700; color: var(--accent); }
-        .krow { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.72rem; color: #aaa; }
-        .key { flex: 0 0 auto; min-width: 40px; padding: 4px 6px; background: #1a1a1a; color: var(--yellow); border: 1px solid #333; border-radius: 6px; font-family: 'Monaco', monospace; font-size: 0.72rem; font-weight: 700; }
+        /* ---- settings: one column, an icon leads each row; numbers change with the mouse wheel ---- */
+        #gearPop { width: 396px; }
+        #gearPop.open { display: flex; flex-direction: column; gap: 12px; }
+        .srow { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+        .lead { flex: 0 0 32px; display: flex; align-items: center; justify-content: center; color: #7a7a7a; }
+        .lead .ic { width: 22px; height: 22px; }
+        .tog { flex: 1; min-width: 0; height: 40px; display: flex; align-items: center; justify-content: center; background: #151515; color: #9a9a9a; border: 1px solid #2a2a2a; border-radius: 8px; font: 700 11.2px 'Inter', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; padding: 0; }
+        .tog.on { color: var(--accent); border-color: var(--accent); background: rgba(59,130,246,0.12); }
+        .tog.stopt.on { color: var(--red); border-color: var(--red); background: rgba(239,68,68,0.12); }
+        .nbmid { flex: 1; min-width: 0; height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; background: #151515; border: 1px solid #333; border-radius: 8px; box-sizing: border-box; cursor: ns-resize; }
+        .nbmid b { font: 700 16px 'Monaco', monospace; color: #ddd; }
+        .nbmid input { width: 64px; flex: none; box-sizing: border-box; background: transparent; border: 0; color: #ddd; text-align: right; font: 700 16px 'Monaco', monospace; outline: none; padding: 0; -moz-appearance: textfield; }
+        .nbmid input::-webkit-inner-spin-button, .nbmid input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        .msu { font-size: 0.75rem; color: #9a9a9a; }
+        .op { color: #666; font-weight: 700; }
+        .rd { flex: 0 0 52px; text-align: center; font: 700 14px 'Monaco', monospace; color: var(--yellow); }
+        .prompts-row { padding: 12px 0; border-top: 1px solid #1f1f1f; border-bottom: 1px solid #1f1f1f; }
+        .pbtn { flex: 1; min-width: 0; height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #151515; color: #b5b5b5; border: 1px solid #2a2a2a; border-radius: 8px; padding: 0; font: 700 11.2px 'Inter', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
+        .pbtn:hover { color: var(--accent); border-color: var(--accent); }
+        .pbtn .ic { width: 18px; height: 18px; }
+        .plink { flex: 0 0 52px; height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: rgba(59,130,246,0.12); color: var(--accent); border: 1px solid var(--accent); border-radius: 8px; text-decoration: none; }
+        .plink .ic { width: 22px; height: 22px; }
+        #keyRow { flex: 1; min-width: 0; display: flex; gap: 4px; }
+        .key { flex: 1; min-width: 0; height: 40px; padding: 0; background: #1a1a1a; color: var(--yellow); border: 1px solid #333; border-radius: 8px; font: 700 11px 'Monaco', monospace; white-space: nowrap; overflow: hidden; display: flex; align-items: center; justify-content: center; }
         .key.cap { border-color: var(--accent); color: var(--accent); animation: pulse-glow 1s infinite; }
         .key.bad { border-color: var(--red); color: var(--red); }
-        .plink { padding: 6px 10px; border-radius: 6px; border: 1px solid #2a2a2a; color: #94a3b8; display: inline-flex; align-items: center; text-decoration: none; }
-        .plink:hover { color: var(--accent); border-color: var(--accent); }
-        .plink .ic { width: 16px; height: 16px; }
+        .key.rst { color: #8a8a8a; }
+        .key.rst .ic { width: 15px; height: 15px; }
+        .slot.drag { opacity: 0.45; outline: 1px dashed var(--c); }
 
         /* ---- voices: studio, male, female ---- */
         .vrows { display: flex; flex-direction: column; gap: 4px; }
@@ -204,6 +195,14 @@
         <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"/></symbol>
         <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="7" y1="12" x2="17" y2="12"/></symbol>
         <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></symbol>
+        <symbol id="i-type" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></symbol>
+        <symbol id="i-pause2" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+        <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></symbol>
+        <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4"/><path d="M4 4h12l-2 4 2 4H4"/></symbol>
+        <symbol id="i-vol" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+        <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></symbol>
+        <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></symbol>
+        <symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
         <symbol id="i-zen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol>
     </defs>
 </svg>
@@ -248,36 +247,18 @@
     </div>
 
     <div class="pop" id="gearPop">
-        <div class="scol">
-            <div class="srow"><span>Hide</span><div class="sctl"><button class="pill" id="togTime">Time</button><button class="pill" id="togBar">Bar</button><button class="pill" id="togSpk"><svg class="ic"><use href="#i-mic"/></svg>Lines</button></div></div>
-            <div class="srow"><span>Bar colour</span><div class="sctl" id="swGroup">
-                <button class="sw" data-c="tri" aria-label="Blue, yellow, red"><i style="background:var(--accent)"></i><i style="background:var(--yellow)"></i><i style="background:var(--red)"></i></button>
-                <button class="sw" data-c="blue" aria-label="Blue only"><i style="background:var(--accent)"></i></button>
-                <button class="sw" data-c="grey" aria-label="Grey only"><i style="background:var(--grey)"></i></button>
-            </div></div>
-            <div class="srow"><span>Amber after</span><div class="sctl" id="bufBox"><button class="stp" id="bufMinus" aria-label="Minus 50 ms"><svg class="ic"><use href="#i-minus"/></svg></button><input type="number" id="bufInput" min="0" step="50" aria-label="Amber light after, in milliseconds"><span>ms</span><button class="stp" id="bufPlus" aria-label="Plus 50 ms"><svg class="ic"><use href="#i-plus"/></svg></button></div></div>
-            <div class="sblock"><div class="srow"><span>Layout</span><button class="stp" id="orderReset" aria-label="Reset the layout"><svg class="ic"><use href="#i-reset"/></svg></button></div><div class="dlist" id="layoutList"></div></div>
-            <div class="sblock"><span>Slot order</span><div class="dlist" id="slotList"></div></div>
-            <div class="sblock"><div class="srow"><span>Keys</span><button class="stp" id="keyReset" aria-label="Reset keys"><svg class="ic"><use href="#i-reset"/></svg></button></div><div class="kgrid" id="keyGrid"></div></div>
+        <div class="srow"><span class="lead"><svg class="ic"><use href="#i-type"/></svg></span><button class="tog" id="eff6">6</button><button class="tog" id="eff65">6.5</button></div>
+        <div class="srow"><span class="lead"><svg class="ic"><use href="#i-pause2"/></svg></span><div class="nbmid" id="readBox"><b id="readVal" style="color:var(--grey)">10</b></div><span class="op">+</span><div class="nbmid" id="brkBox"><b id="brkVal" style="color:var(--yellow)">20</b></div><span class="op">=</span><div class="nbmid" id="totBox"><b id="pauseTxt" style="color:#fafafa">30</b><span class="msu">m</span></div></div>
+        <div class="srow"><span class="lead"><svg class="ic"><use href="#i-unlock"/></svg></span><button class="tog iv" data-v="5">5</button><button class="tog iv" data-v="10">10</button><button class="tog iv" data-v="15">15</button><button class="tog iv" data-v="30">30</button><span class="rd" id="chunkTxt">1:20</span></div>
+        <div class="srow"><span class="lead"><svg class="ic"><use href="#i-flag"/></svg></span><button class="tog stopt" id="limStop">Stop</button><button class="tog ch" data-c="bell">Bell</button><button class="tog ch" data-c="beep">Beep</button><button class="tog ch" data-c="rise">Rise</button><button class="tog ch" data-c="gong">Gong</button></div>
+        <div class="srow"><span class="lead"><svg class="ic"><use href="#i-vol"/></svg></span><div class="nbmid" id="volBox"><b id="volTxt">60</b><span class="msu">%</span></div></div>
+        <div class="srow"><span class="lead"><svg class="ic"><use href="#i-timer"/></svg></span><div class="nbmid" id="bufBox"><input type="number" id="bufInput" min="0" step="50" aria-label="Amber light after, in milliseconds"><span class="msu">ms</span></div></div>
+        <div class="srow prompts-row"><span class="lead"><svg class="ic"><use href="#i-file"/></svg></span>
+            <button class="pbtn" id="copyPrompt" aria-label="Copy the Categories prompt only"><svg class="ic"><use href="#i-copy"/></svg>Categories</button>
+            <button class="pbtn" id="copyPromptB" aria-label="Copy the Bulletins prompt only"><svg class="ic"><use href="#i-copy"/></svg>Bulletins</button>
+            <a class="plink" id="promptsLink" href="#" target="_blank" rel="noopener" aria-label="Open the prompts folder on GitHub"><svg class="ic"><use href="#i-github"/></svg></a>
         </div>
-        <div class="scol">
-            <div class="srow"><span>Effort</span><div class="sctl"><button class="pill" id="eff6">6</button><button class="pill" id="eff65">6.5</button></div></div>
-            <div class="srow"><span>Pause</span><div class="sctl">
-                <button class="stp" id="readDn" aria-label="Less reading">−</button><span class="num" id="readVal" style="color:var(--grey)">10</span><button class="stp" id="readUp" aria-label="More reading">+</button>
-                <span style="color:#666">+</span>
-                <button class="stp" id="brkDn" aria-label="Less break">−</button><span class="num" id="brkVal" style="color:var(--yellow)">20</span><button class="stp" id="brkUp" aria-label="More break">+</button>
-                <span style="color:#666">=</span><span class="num" id="pauseTxt" style="color:#fafafa">30m</span>
-            </div></div>
-            <div class="srow"><span>Unlock every</span><div class="sctl" id="ivGroup"></div></div>
-            <div class="srow"><span>At limit</span><div class="sctl"><button class="pill" id="limStop" style="--pc:var(--red)">stop</button><button class="pill" id="limChime" style="--pc:var(--yellow)">chime</button></div></div>
-            <div class="sblock"><span>Chime</span><div class="grid2" id="chimeGroup"></div></div>
-            <div class="srow"><span>Volume</span><div class="sctl"><button class="stp" id="volDn" aria-label="Quieter">−</button><span class="num" id="volTxt" style="color:var(--accent);min-width:44px">60%</span><button class="stp" id="volUp" aria-label="Louder">+</button></div></div>
-            <div class="sblock"><span>Prompts</span><div class="sctl">
-                <button class="pill" id="copyPrompt" aria-label="Copy the Categories prompt only"><svg class="ic"><use href="#i-copy"/></svg>Categories</button>
-                <button class="pill" id="copyPromptB" aria-label="Copy the Bulletins prompt only"><svg class="ic"><use href="#i-copy"/></svg>Bulletins</button>
-                <a class="plink" id="promptsLink" href="#" target="_blank" rel="noopener" aria-label="Open the prompts folder on GitHub"><svg class="ic"><use href="#i-github"/></svg></a>
-            </div></div>
-        </div>
+        <div class="srow"><span class="lead"><svg class="ic"><use href="#i-kbd"/></svg></span><div id="keyRow"></div></div>
     </div>
 </div>
 
@@ -607,7 +588,7 @@
 
     document.querySelectorAll('.slot').forEach(b => {
         const k = b.dataset.k;
-        b.onclick = (e) => { setView(k); e.currentTarget.blur(); };
+        b.onclick = (e) => { if (sdragEnded) return; setView(k); e.currentTarget.blur(); };
         b.oncontextmenu = (e) => { e.preventDefault(); fetchCopy(k); };
         let acc = 0;
         b.addEventListener('wheel', (e) => {
@@ -683,7 +664,6 @@
         b.classList.toggle('run', active && !isPaused); b.classList.toggle('paused', active && isPaused);
         $('stopBtn').classList.toggle('live', active);
         document.body.classList.toggle('paused', active && isPaused);
-        renderSlotList();
     }
 
     function speak() {
@@ -1011,7 +991,7 @@
 
     // --- KEYBOARD SHORTCUTS (editable) ---
     const DEFAULT_KEYS = { pause: 'Space', stop: 'Escape', prev: 'ArrowLeft', repeat: 'KeyR', next: 'ArrowRight', prevNews: 'ArrowUp', nextNews: 'ArrowDown' };
-    const KEY_GROUPS = [['Play', [['pause', 'Play / pause', 2], ['stop', 'Stop', 1]]], ['Move', [['prev', 'Prev', 1], ['repeat', 'Repeat', 1], ['next', 'Next', 1]]], ['News', [['prevNews', 'Prev', 1], ['nextNews', 'Next', 1]]]];
+    const KEY_ROW = ['pause', 'stop', 'prev', 'repeat', 'next', 'prevNews', 'nextNews'];   // Space Esc ← R → ↑ ↓
     const savedKeys = store.get('lpd_keys', {});
     let keys = {}; Object.keys(DEFAULT_KEYS).forEach(a => keys[a] = savedKeys[a] || DEFAULT_KEYS[a]);
     let captureAction = null;
@@ -1023,10 +1003,12 @@
     let renderingKeys = false;
     function renderKeys() {
         renderingKeys = true;
-        $('keyGrid').innerHTML = KEY_GROUPS.map(([g, items]) => `<div class="kgrp">${g}</div>` + items.map(([a, label, span]) => `<div class="krow" style="grid-column: span ${span}"><span>${label}</span><button class="key" data-a="${a}">${esc(keyLabel(keys[a]))}</button></div>`).join('')).join('');
+        $('keyRow').innerHTML = KEY_ROW.map(a => `<button class="key" data-a="${a}">${esc(keyLabel(keys[a]))}</button>`).join('')
+            + '<button class="key rst" aria-label="Reset keys"><svg class="ic"><use href="#i-reset"/></svg></button>';
         renderingKeys = false;
     }
-    $('keyGrid').onclick = (e) => {
+    $('keyRow').onclick = (e) => {
+        if (e.target.closest('.rst')) { keys = Object.assign({}, DEFAULT_KEYS); store.set('lpd_keys', keys); captureAction = null; renderKeys(); return; }
         const b = e.target.closest('.key'); if (!b) return;
         const a = b.dataset.a;
         captureAction = a;
@@ -1034,8 +1016,7 @@
         const nb = document.querySelector(`.key[data-a="${a}"]`);
         nb.classList.add('cap'); nb.textContent = '…'; nb.focus();
     };
-    $('keyGrid').addEventListener('focusout', () => { if (captureAction && !renderingKeys) { captureAction = null; renderKeys(); } });
-    $('keyReset').onclick = (e) => { keys = Object.assign({}, DEFAULT_KEYS); store.set('lpd_keys', keys); captureAction = null; renderKeys(); e.currentTarget.blur(); };
+    $('keyRow').addEventListener('focusout', () => { if (captureAction && !renderingKeys) { captureAction = null; renderKeys(); } });
     function runAction(a) {
         switch (a) {
             case 'pause': playPause(); break;
@@ -1088,31 +1069,31 @@
         runAction(act);
     });
 
-    // --- OPTIONS (hide toggles, bar colour, amber delay, zen) + PROMPT SYNC ---
-    let opts = Object.assign({ hideTime: false, hideList: false, bar: true, prompt: '', promptB: '', repo: '', bufMs: 500, barColor: 'tri', hideSpk: false }, store.get('lpd_opts', {}));
+    // --- OPTIONS: fixed (no running time, grey bar, speaker lines shown); Zen hides the list; amber delay ---
+    let opts = Object.assign({ hideTime: true, hideList: false, bar: true, prompt: '', promptB: '', repo: '', bufMs: 500, barColor: 'grey', hideSpk: false }, store.get('lpd_opts', {}));
+    Object.assign(opts, { hideTime: true, bar: true, barColor: 'grey', hideSpk: false });
     function applyOpts() {
         document.body.classList.toggle('hide-time', opts.hideTime);
         document.body.classList.toggle('hide-list', opts.hideList);
         document.body.classList.toggle('no-bar', !opts.bar);
         document.body.classList.toggle('no-spk', opts.hideSpk);
-        $('togSpk').classList.toggle('on', opts.hideSpk);
-        $('togTime').classList.toggle('on', opts.hideTime);
-        $('togBar').classList.toggle('on', !opts.bar);
         $('zenBtn').classList.toggle('on', opts.hideList);
-        document.querySelectorAll('#swGroup .sw').forEach(b => b.classList.toggle('on', b.dataset.c === opts.barColor));
         store.set('lpd_opts', opts);
     }
     $('zenBtn').onclick = (e) => { opts.hideList = !opts.hideList; applyOpts(); e.currentTarget.blur(); };
-    $('togTime').onclick = (e) => { opts.hideTime = !opts.hideTime; applyOpts(); e.currentTarget.blur(); };
-    $('togBar').onclick = (e) => { opts.bar = !opts.bar; applyOpts(); e.currentTarget.blur(); };
-    $('togSpk').onclick = (e) => { opts.hideSpk = !opts.hideSpk; applyOpts(); e.currentTarget.blur(); };
-    $('swGroup').onclick = (e) => { const b = e.target.closest('.sw'); if (!b) return; opts.barColor = b.dataset.c; applyOpts(); if (phBar && ph.mode !== 'none') setBar(lastF); b.blur(); };
-    function bufStep(dir) { const el = $('bufInput'); if (dir > 0) el.stepUp(); else el.stepDown(); el.dispatchEvent(new Event('input')); }
-    $('bufMinus').onclick = (e) => { bufStep(-1); e.currentTarget.blur(); };
-    $('bufPlus').onclick = (e) => { bufStep(1); e.currentTarget.blur(); };
-    $('bufBox').addEventListener('wheel', (e) => { e.preventDefault(); bufStep(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+    // one mouse-wheel notch = one step (wheel up = more)
+    function wheelSteps(el, fn) {
+        let acc = 0;
+        el.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            acc -= e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+            const n = Math.trunc(acc / 100); if (!n) return; acc -= n * 100;
+            fn(n);
+        }, { passive: false });
+    }
     $('bufInput').value = opts.bufMs;
     $('bufInput').oninput = (e) => { opts.bufMs = Math.max(0, parseInt(e.target.value) || 0); store.set('lpd_opts', opts); };
+    wheelSteps($('bufBox'), n => { opts.bufMs = Math.max(0, opts.bufMs + n * 50); $('bufInput').value = opts.bufMs; store.set('lpd_opts', opts); });
     function iconFlash(btn, ok) {
         const use = btn.querySelector('use');
         use.setAttribute('href', ok ? '#i-check' : '#i-x');
@@ -1142,68 +1123,48 @@
     }
     $('promptsLink').href = `https://github.com/${repoSlug()}/tree/main/config`;
 
-    // --- SETTINGS: effort, pause split, break unlock, at limit, chime, volume ---
-    function pill(el, on) { el.classList.toggle('on', on); }
+    // --- SETTINGS: effort, pause (reading + break = total), break unlock, at limit + chime, volume ---
     function renderSettings() {
-        pill($('eff6'), cfg.effort === 6); pill($('eff65'), cfg.effort === 6.5);
-        $('readVal').textContent = cfg.read; $('brkVal').textContent = cfg.brk; $('pauseTxt').textContent = pauseTot() + 'm';
-        $('ivGroup').innerHTML = [5, 10, 15, 30].map(v => `<button class="pill sm${cfg.iv === v ? ' on' : ''}" data-v="${v}" style="--pc:var(--yellow)">${v}</button>`).join('')
-            + `<span class="num" style="margin-left:6px;color:var(--yellow)">→ ${mmss(cfg.brk * 60 * cfg.iv / limitMin())}</span>`;
-        pill($('limStop'), cfg.atLimit === 'stop'); pill($('limChime'), cfg.atLimit === 'chime');
-        $('chimeGroup').innerHTML = CHIMES.map(([id, name]) => `<button class="pill${cfg.chime === id ? ' on' : ''}" data-c="${id}">▶ ${name}</button>`).join('');
-        $('volTxt').textContent = cfg.vol + '%';
+        $('eff6').classList.toggle('on', cfg.effort === 6); $('eff65').classList.toggle('on', cfg.effort === 6.5);
+        $('readVal').textContent = cfg.read; $('brkVal').textContent = cfg.brk; $('pauseTxt').textContent = pauseTot();
+        document.querySelectorAll('#gearPop .iv').forEach(b => b.classList.toggle('on', +b.dataset.v === cfg.iv));
+        $('chunkTxt').textContent = mmss(cfg.brk * 60 * cfg.iv / limitMin());
+        $('limStop').classList.toggle('on', cfg.atLimit === 'stop');
+        document.querySelectorAll('#gearPop .ch').forEach(b => b.classList.toggle('on', b.dataset.c === cfg.chime));
+        $('volTxt').textContent = cfg.vol;
     }
     const setCfg = (o, speed) => { Object.assign(cfg, o); saveCfg(); if (speed) onSpeedChange(); else { renderSettings(); renderProgress(); } };
-    $('eff6').onclick = () => setCfg({ effort: 6 }, true);
-    $('eff65').onclick = () => setCfg({ effort: 6.5 }, true);
-    $('readDn').onclick = () => setCfg({ read: Math.max(0, cfg.read - 5) }, true);
-    $('readUp').onclick = () => setCfg({ read: Math.min(30, cfg.read + 5) }, true);
-    $('brkDn').onclick = () => setCfg({ brk: Math.max(0, cfg.brk - 5) }, true);
-    $('brkUp').onclick = () => setCfg({ brk: Math.min(30, cfg.brk + 5) }, true);
-    $('ivGroup').onclick = (e) => { const b = e.target.closest('button'); if (b) setCfg({ iv: +b.dataset.v }); };
-    $('limStop').onclick = () => setCfg({ atLimit: 'stop' });
-    $('limChime').onclick = () => setCfg({ atLimit: 'chime' });
-    $('chimeGroup').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; setCfg({ chime: b.dataset.c }); playChime(); };
-    $('volDn').onclick = () => { setCfg({ vol: Math.max(0, cfg.vol - 10) }); playChime(); };
-    $('volUp').onclick = () => { setCfg({ vol: Math.min(100, cfg.vol + 10) }); playChime(); };
+    $('eff6').onclick = (e) => { setCfg({ effort: 6 }, true); e.currentTarget.blur(); };
+    $('eff65').onclick = (e) => { setCfg({ effort: 6.5 }, true); e.currentTarget.blur(); };
+    // the total stays put while the split moves: more break = less reading, and the other way round; the total changes only on its own box
+    const tot = () => cfg.read + cfg.brk;
+    wheelSteps($('brkBox'), n => { const b = Math.min(tot(), Math.max(0, cfg.brk + n * 5)); setCfg({ brk: b, read: tot() - b }, true); });
+    wheelSteps($('readBox'), n => { const r = Math.min(tot(), Math.max(0, cfg.read + n * 5)); setCfg({ read: r, brk: tot() - r }, true); });
+    wheelSteps($('totBox'), n => { const t = Math.min(60, Math.max(0, tot() + n * 5)), b = Math.min(cfg.brk, t); setCfg({ brk: b, read: t - b }, true); });
+    document.querySelectorAll('#gearPop .iv').forEach(b => b.onclick = () => { setCfg({ iv: +b.dataset.v }); b.blur(); });
+    $('limStop').onclick = (e) => { setCfg({ atLimit: cfg.atLimit === 'stop' ? 'chime' : 'stop' }); e.currentTarget.blur(); };
+    document.querySelectorAll('#gearPop .ch').forEach(b => b.onclick = () => { setCfg({ chime: b.dataset.c }); playChime(); b.blur(); });
+    wheelSteps($('volBox'), n => { setCfg({ vol: Math.min(100, Math.max(0, cfg.vol + n * 10)) }); playChime(); });
 
-    // --- LAYOUT ROWS and SLOT ORDER: drag to reorder ---
-    const ROWS = { area: '#area', prog: '.status-row', btns: '.btns', panel: '.display-box' };
-    const ROW_NAME = { area: 'Phrase list', prog: 'Progress', btns: 'Buttons', panel: 'Phrase panel' };
-    const ROW_ICONS = { area: 'list', prog: 'bars', btns: 'play', panel: 'panel' };
-    const DEFAULT_ORDER = ['area', 'prog', 'btns', 'panel'];
-    let rowOrder = (() => {
-        let o = store.get('lpd_order4', null);
-        if (!o) { const old = store.get('lpd_order', null); if (Array.isArray(old)) o = old.filter(k => k !== 'cards'); }
-        return Array.isArray(o) && o.length === 4 && DEFAULT_ORDER.every(k => o.includes(k)) ? o : DEFAULT_ORDER.slice();
-    })();
-    function applyOrder() { rowOrder.forEach((k, i) => { document.querySelector(ROWS[k]).style.order = i; }); }
-    function renderLayoutList() { $('layoutList').innerHTML = rowOrder.map(k => `<div class="ditem" draggable="true" data-k="${k}"><span class="grip">⋮⋮</span><svg class="ic"><use href="#i-${ROW_ICONS[k]}"/></svg><span>${ROW_NAME[k]}</span></div>`).join(''); }
-    function renderSlotList() { $('slotList').innerHTML = slotOrder.map(k => `<div class="ditem${active ? ' lock' : ''}" draggable="${!active}" data-k="${k}"><span class="grip">⋮⋮</span><span class="bar4" style="background:${SCOL[k]}"></span><span>${SNAME[k]}</span></div>`).join(''); }
-    function dragList(el, getArr, setArr, render) {
-        let dragK = null;
-        el.addEventListener('dragstart', (e) => { const c = e.target.closest('.ditem'); if (!c || c.classList.contains('lock')) { e.preventDefault(); return; } dragK = c.dataset.k; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragK); setTimeout(() => c.classList.add('lift'), 0); });
-        el.addEventListener('dragend', () => { dragK = null; render(); });
-        el.addEventListener('dragover', (e) => {
-            if (!dragK) return; e.preventDefault();
-            el.querySelectorAll('.ditem').forEach(c => c.classList.remove('before', 'after'));
-            const c = e.target.closest('.ditem'); if (!c || c.dataset.k === dragK) return;
-            const r = c.getBoundingClientRect(); c.classList.add(e.clientY < r.top + r.height / 2 ? 'before' : 'after');
-        });
-        el.addEventListener('drop', (e) => {
-            if (!dragK) return; e.preventDefault();
-            const c = e.target.closest('.ditem');
-            if (c && c.dataset.k !== dragK) {
-                const r = c.getBoundingClientRect(), arr = getArr().filter(k => k !== dragK);
-                arr.splice(arr.indexOf(c.dataset.k) + (e.clientY >= r.top + r.height / 2 ? 1 : 0), 0, dragK);
-                setArr(arr);
-            }
-            dragK = null; render();
-        });
-    }
-    dragList($('layoutList'), () => rowOrder, (a) => { rowOrder = a; store.set('lpd_order4', rowOrder); applyOrder(); setUp(); }, renderLayoutList);
-    dragList($('slotList'), () => slotOrder, (a) => { if (active) return; slotOrder = a; store.set('lpd_slotorder', slotOrder); rebuild(); }, renderSlotList);
-    $('orderReset').onclick = (e) => { rowOrder = DEFAULT_ORDER.slice(); store.set('lpd_order4', rowOrder); applyOrder(); renderLayoutList(); setUp(); e.currentTarget.blur(); };
+    // --- M, E, I: hold Ctrl and drag a slot button to change the play order (not during a session) ---
+    let sdrag = null, sdragEnded = false;
+    document.querySelectorAll('.slot').forEach(b => b.addEventListener('pointerdown', (e) => {
+        if (!e.ctrlKey || e.button !== 0 || active) return;
+        e.preventDefault(); sdrag = { k: b.dataset.k, moved: false }; b.classList.add('drag');
+    }));
+    document.addEventListener('pointermove', (e) => {
+        if (!sdrag) return;
+        const el = document.elementFromPoint(e.clientX, e.clientY), t = el && el.closest && el.closest('.slot');
+        if (!t || t.dataset.k === sdrag.k) return;
+        const o = slotOrder.filter(x => x !== sdrag.k); o.splice(slotOrder.indexOf(t.dataset.k), 0, sdrag.k);
+        slotOrder = o; sdrag.moved = true; renderSlots();
+    });
+    document.addEventListener('pointerup', () => {
+        if (!sdrag) return;
+        const { k, moved } = sdrag; sdrag = null;
+        document.querySelector(`.slot[data-k="${k}"]`).classList.remove('drag');
+        if (moved) { store.set('lpd_slotorder', slotOrder); rebuild(); sdragEnded = true; setTimeout(() => { sdragEnded = false; }, 0); }
+    });
 
     // --- POPUPS: mic (voices) and gear (settings); they open upward when the button row is in the lower half ---
     function closePops() {
@@ -1224,7 +1185,7 @@
         if (!open) { setUp(); $(popId).classList.add('open'); $(btnId).classList.add('on'); fitPop(); }
         return !open;
     }
-    $('gearBtn').onclick = (e) => { if (togglePop('gearPop', 'gearBtn')) { renderSettings(); renderSlotList(); syncPrompts(false); } e.currentTarget.blur(); };
+    $('gearBtn').onclick = (e) => { if (togglePop('gearPop', 'gearBtn')) { renderSettings(); syncPrompts(false); } e.currentTarget.blur(); };
     $('micBtn').onclick = (e) => { togglePop('micPop', 'micBtn'); renderVoiceCard(); e.currentTarget.blur(); };
     // while a popup is open, a click outside it only closes it; nothing under the click runs
     // (with a speaker open in the mic popup, the phrase list still works)
@@ -1245,7 +1206,7 @@
         saveSlots();
         buildChunks();
         renderKeys(); applyOpts(); applySpkCols(); initVoices(); renderVoiceCard();
-        applyOrder(); renderLayoutList(); renderSlotList(); renderSettings(); renderWPM();
+        renderSettings(); renderWPM();
         renderList(); renderSlots(); renderPP(); renderProgress(); setUp();
         setTimeout(() => syncPrompts(false), 0);
     })();
