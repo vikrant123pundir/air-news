@@ -245,3 +245,10 @@ AIR's layout varies: some Morning bulletins write "TODAY'S NEWSPAPERS HEADLINES:
 - Key refused: Settings button turns red (like the mic button for a missing voice), key light red; clears on the next run that works.
 - With a key, the data is read through the GitHub API (no raw-file cache delay).
 - Workflow schedule: hourly tries 8:47–14:47 and 21:47–0:47 IST as a backup.
+
+## 17. Voice panel: IN / WORLD (15 Dec)
+
+- The voice list now holds natural English voices plus all natural Indian-language voices (Hindi, Bangla, Bengali, Gujarati, Kannada, Malayalam, Marathi, Tamil, Telugu, Urdu). Still natural only: Heera, Ravi, Hemant, Kalpana stay out.
+- Toggle beside FEMALE / MALE: IN (Indian voices) and WORLD (other English voices). The two never overlap, like the gender tabs.
+- The panel opens on the tab and region where the speaker's chosen voice is.
+- Order inside IN: English (India) first, then the other languages; plain Neerja before Neerja (Preview).

@@ -172,6 +172,10 @@
         .vtab { flex: none; height: 26px; padding: 0 12px; background: transparent; color: #8a8a8a; border: 1px solid transparent; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
         .vtab:hover { color: #d4d4d4; }
         .vtab.on { background: #1f1f1f; color: #fafafa; border-color: #3a3a3a; }
+        .vregs { display: flex; margin-left: 6px; border: 1px solid #2a2a2a; border-radius: 6px; overflow: hidden; }
+        .vreg { height: 24px; padding: 0 10px; border: 0; background: #141414; color: #8a8a8a; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
+        .vreg:hover { color: #d4d4d4; }
+        .vreg.on { background: #1e3a8a; color: #fafafa; }
         .vdots { display: flex; gap: 10px; padding-right: 4px; }
         .vdot { flex: none; width: 16px; height: 16px; padding: 0; border: 0; border-radius: 50%; box-sizing: border-box; }
         .vdot.none { background: transparent; border: 2px solid #777; }
@@ -309,7 +313,7 @@
             <button class="vrow" data-k="female" style="--col:var(--c-female);--ink:var(--i-female)"><i class="vline"></i><span class="vlab">female</span><span class="vname"></span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
         </div>
         <div id="vgridWrap">
-            <div class="vp-head"><i class="vline"></i><span class="vlab"></span><div class="vtabs"><button class="vtab" data-g="female">Female</button><button class="vtab" data-g="male">Male</button></div><div class="vdots"></div></div>
+            <div class="vp-head"><i class="vline"></i><span class="vlab"></span><div class="vtabs"><button class="vtab" data-g="female">Female</button><button class="vtab" data-g="male">Male</button><div class="vregs"><button class="vreg" data-r="in">IN</button><button class="vreg" data-r="world">WORLD</button></div></div><div class="vdots"></div></div>
             <div class="vgrid"></div>
         </div>
     </div>
@@ -490,9 +494,9 @@
     const SAMPLE = { studio: 'Studio voice. This is Akashvani News.', male: 'Male correspondent. Shailesh Menon, Akashvani News, Prague.', female: 'Female correspondent. Nitika Gupta, Akashvani News, Delhi.' };
     let voiceOf = Object.assign({ studio: localStorage.getItem('lpd_voice') || '', male: '', female: '' }, store.get('lpd_voices', {}));
     let spkCol = Object.assign({ studio: SPK_DOTS.studio[0], male: SPK_DOTS.male[0], female: SPK_DOTS.female[0] }, store.get('lpd_spkcol', {}));
-    let voiceList = [], vk = null, vtab = 'female';
-    const GENDER_F = 'Neerja Heera Zira Hazel Susan Catherine Linda Libby Maisie Sonia Ana Aria Ava Emma Jenny Michelle Natasha Clara Yan Emily Asilia Molly Ezinne Rosa Luna Leah Imani'.split(' ');
-    const GENDER_M = 'Prabhat Ravi David Mark George Sean James Richard Ryan Thomas Andrew Brian Christopher Eric Guy Roger Steffan William Liam Sam Connor Chilemba Mitchell Abeo Wayne Luke Elimu'.split(' ');
+    let voiceList = [], vk = null, vtab = 'female', vreg = 'in';      // vreg: 'in' = Indian voices, 'world' = other English voices (no overlap)
+    const GENDER_F = 'Swara Tanishaa Dhwani Sapna Sobhana Aarohi Pallavi Shruti Gul Neerja Heera Zira Hazel Susan Catherine Linda Libby Maisie Sonia Ana Aria Ava Emma Jenny Michelle Natasha Clara Yan Emily Asilia Molly Ezinne Rosa Luna Leah Imani'.split(' ');
+    const GENDER_M = 'Madhur Bashkar Niranjan Gagan Midhun Manohar Valluvar Mohan Salman Prabhat Ravi David Mark George Sean James Richard Ryan Thomas Andrew Brian Christopher Eric Guy Roger Steffan William Liam Sam Connor Chilemba Mitchell Abeo Wayne Luke Elimu'.split(' ');
     function genderOf(head, name) {
         const first = head.split(' ')[0];
         if (GENDER_F.includes(first) || /female/i.test(name)) return 'female';
@@ -511,18 +515,18 @@
         return (cut < 0 ? name : name.slice(0, cut)).replace(/^Microsoft\s+/, '').replace(/\s+Online\s+\(Natural\)/i, '').replace(/([a-z])([A-Z])/g, '$1 $2').trim();
     }
     function initVoices() {
-        const all = synth.getVoices().filter(v => /^en/i.test(v.lang));
+        const all = synth.getVoices().filter(v => /^en/i.test(v.lang) || /-IN$/i.test(v.lang));   // English voices plus all Indian-language voices
         if (!all.length) return;
-        const nat = all.filter(v => /\(Natural\)/i.test(v.name));
+        const nat = all.filter(v => /\(Natural\)/i.test(v.name)), enAll = all.filter(v => /^en/i.test(v.lang));
         const ORDER = ['India', 'United Kingdom', 'United States'];
         const rank = p => { const i = ORDER.indexOf(p); return i < 0 ? 9 : i; };
-        voiceList = (nat.length ? nat : all).map(v => {
+        voiceList = (nat.length ? nat : enAll).map(v => {
             const cut = v.name.indexOf(' - ');
             const region = cut < 0 ? v.lang : v.name.slice(cut + 3).trim();
             const place = (region.match(/\(([^)]+)\)/) || [, region])[1];
             const head = voiceHead(v.name);
-            return { name: v.name, head, region, place, g: genderOf(head, v.name) };
-        }).sort((a, b) => rank(a.place) - rank(b.place) || a.place.localeCompare(b.place) || a.head.localeCompare(b.head));
+            return { name: v.name, head, region, place, g: genderOf(head, v.name), india: place === 'India' || /-IN$/i.test(v.lang), en: /^en/i.test(v.lang) };
+        }).sort((a, b) => rank(a.place) - rank(b.place) || a.place.localeCompare(b.place) || (b.en - a.en) || a.head.localeCompare(b.head) || a.region.localeCompare(b.region));
         renderVoiceCard(); if (vk) renderVoicePop();
     }
     function voiceFor(k) {
@@ -550,14 +554,15 @@
         w.querySelector('.vlab').textContent = vk;
         w.querySelector('.vdots').innerHTML = SPK_DOTS[vk].map(c => `<button class="vdot${c === 'none' ? ' none' : ''}${spkCol[vk] === c ? ' on' : ''}" data-c="${c}" aria-label="${c === 'none' ? 'No line' : c}"${c === 'none' ? '' : ` style="background:${c}"`}></button>`).join('');
         w.querySelectorAll('.vtab').forEach(b => b.classList.toggle('on', b.dataset.g === vtab));
+        w.querySelectorAll('.vreg').forEach(b => b.classList.toggle('on', b.dataset.r === vreg));
         const cur = voiceFor(vk);
         w.querySelector('.vgrid').innerHTML = voiceList.length
-            ? voiceList.filter(o => !o.g || o.g === vtab).map(o => `<button class="vt${o.name === cur ? ' on' : ''}" data-v="${esc(o.name)}"><b>${esc(o.head)}</b><span>${esc(o.region)}</span></button>`).join('')
+            ? voiceList.filter(o => (!o.g || o.g === vtab) && o.india === (vreg === 'in')).map(o => `<button class="vt${o.name === cur ? ' on' : ''}" data-v="${esc(o.name)}"><b>${esc(o.head)}</b><span>${esc(o.region)}</span></button>`).join('')
             : '<div class="nmsg">No voices found</div>';
     }
     function pickSpeaker(k) {
         vk = vk === k ? null : k;
-        if (vk) { const cur = voiceList.find(o => o.name === voiceFor(vk)); vtab = (cur && cur.g) || (vk === 'male' ? 'male' : 'female'); }
+        if (vk) { const cur = voiceList.find(o => o.name === voiceFor(vk)); vtab = (cur && cur.g) || (vk === 'male' ? 'male' : 'female'); vreg = !cur || cur.india ? 'in' : 'world'; }   // open where the chosen voice is
         renderVoiceCard(); renderVoicePop(); fitPop();
     }
     function sayIn(text, name) {
@@ -571,6 +576,8 @@
     $('vgridWrap').addEventListener('click', (e) => {
         const g = e.target.closest('.vtab');
         if (g) { vtab = g.dataset.g; renderVoicePop(); return; }
+        const r = e.target.closest('.vreg');
+        if (r) { vreg = r.dataset.r; renderVoicePop(); fitPop(); return; }
         const d = e.target.closest('.vdot');
         if (d) { spkCol[vk] = d.dataset.c; store.set('lpd_spkcol', spkCol); applySpkCols(); renderVoicePop(); return; }
         const t = e.target.closest('.vt'); if (!t) return;
