@@ -82,8 +82,13 @@
         .slot.loaded { color: var(--c); }
         .slot.viewing { border-color: var(--c); background: #202020; }
         .slot.playing { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--c); }
-        .slot.ok { color: var(--green); }
+        .slot { display: flex; align-items: center; justify-content: center; }
+        .slot.ok { color: var(--green); border-color: var(--green); background: rgba(16,185,129,0.14); }
+        .slot.old { color: var(--yellow); border-color: var(--yellow); background: rgba(251,191,36,0.16); }
         .slot.bad { color: var(--red); }
+        .slot .sl-c { display: none; width: 22px; height: 22px; color: var(--c); }
+        .slot.wait .sl-c { display: block; }
+        .slot.wait .sl-t { display: none; }
         .slot.busy .sl-t { animation: syncpulse 0.6s ease-in-out infinite alternate; }
         .slot .sdot { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); display: none; }
         .slot.syncbad .sdot { display: block; }
@@ -111,7 +116,18 @@
         .msu { font-size: 0.75rem; color: #9a9a9a; }
         .op { color: #666; font-weight: 700; }
         .rd { flex: 0 0 52px; text-align: center; font: 700 14px 'Monaco', monospace; color: var(--yellow); }
-        .prompts-row { padding: 12px 0; border-top: 1px solid #1f1f1f; border-bottom: 1px solid #1f1f1f; }
+        .prompts-row { padding-top: 12px; border-top: 1px solid #1f1f1f; }
+        .key-row { padding-bottom: 12px; border-bottom: 1px solid #1f1f1f; }
+        .keybox { flex: 1; min-width: 0; height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0; background: #151515; border: 1px solid #333; border-radius: 8px; cursor: pointer; }
+        .keybox .kdots { display: none; font: 700 15px 'Monaco', monospace; letter-spacing: 0.12em; color: #9a9a9a; }
+        .keybox .ic { width: 20px; height: 20px; color: #6a6a6a; }
+        .keybox.has .kdots { display: block; }
+        .keybox.has .ic { display: none; }
+        .keybox.has.bad { border-color: var(--red); }
+        .klight { flex: 0 0 52px; height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: #151515; border: 1px solid #2a2a2a; border-radius: 8px; }
+        #ghKeyLed { width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; border: 2px solid #4a4a4a; }
+        #ghKeyLed.good { border: 0; background: var(--green); box-shadow: 0 0 8px var(--green); }
+        #ghKeyLed.bad { border: 0; background: var(--red); box-shadow: 0 0 8px var(--red); }
         .pbtn { flex: 1; min-width: 0; height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #151515; color: #b5b5b5; border: 1px solid #2a2a2a; border-radius: 8px; padding: 0; font: 700 11.2px 'Inter', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
         .pbtn:hover { color: var(--accent); border-color: var(--accent); }
         .pbtn .ic { width: 18px; height: 18px; }
@@ -251,6 +267,9 @@
         <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></symbol>
         <symbol id="i-cup" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></symbol>
         <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/></symbol>
+        <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M16 7l3 3M18.5 4.5l2 2"/></symbol>
+        <symbol id="i-paste" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></symbol>
+        <symbol id="i-wclock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></symbol>
         <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
         <symbol id="i-zen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol>
     </defs>
@@ -276,9 +295,9 @@
     <button class="sq" id="ppBtn" aria-label="Play or pause"><svg class="ic i-play" viewBox="0 0 24 24"><polygon points="7,4 19,12 7,20" fill="currentColor" stroke="none"/></svg><svg class="ic i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" fill="currentColor" stroke="none"/></svg></button>
     <button class="sq" id="stopBtn" aria-label="Stop"><svg class="ic" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/></svg></button>
     <button id="wpmBox" aria-label="WPM"><span id="wpmGross">19.0</span><span id="wpmActive">/ 22.8</span><span id="wpmLab">GROSS WPM</span><span id="wpmZones"><i style="background:rgba(239,68,68,0.45)"></i><i style="background:rgba(251,191,36,0.45)"></i><i style="background:rgba(16,185,129,0.45)"></i></span><span id="wpmTick"></span></button>
-    <button class="slot" data-k="M" style="--c:#fbbf24" aria-label="Morning"><span class="sl-t">M</span><i class="sdot"></i></button>
-    <button class="slot" data-k="E" style="--c:#60a5fa" aria-label="Evening"><span class="sl-t">E</span><i class="sdot"></i></button>
-    <button class="slot" data-k="I" style="--c:#34d399" aria-label="International"><span class="sl-t">I</span><i class="sdot"></i></button>
+    <button class="slot" data-k="M" style="--c:#fbbf24" aria-label="Morning"><span class="sl-t">M</span><svg class="ic sl-c"><use href="#i-wclock"/></svg><i class="sdot"></i></button>
+    <button class="slot" data-k="E" style="--c:#60a5fa" aria-label="Evening"><span class="sl-t">E</span><svg class="ic sl-c"><use href="#i-wclock"/></svg><i class="sdot"></i></button>
+    <button class="slot" data-k="I" style="--c:#34d399" aria-label="International"><span class="sl-t">I</span><svg class="ic sl-c"><use href="#i-wclock"/></svg><i class="sdot"></i></button>
     <button class="sq" id="zenBtn" aria-label="Zen"><svg class="ic"><use href="#i-zen"/></svg></button>
     <button class="sq" id="micBtn" aria-label="Voices"><svg class="ic"><use href="#i-mic"/></svg></button>
     <button class="sq" id="gearBtn" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
@@ -306,6 +325,10 @@
             <button class="pbtn" id="copyPrompt" aria-label="Copy the Categories prompt only"><svg class="ic"><use href="#i-copy"/></svg>Categories</button>
             <button class="pbtn" id="copyPromptB" aria-label="Copy the Bulletins prompt only"><svg class="ic"><use href="#i-copy"/></svg>Bulletins</button>
             <a class="plink" id="promptsLink" href="#" target="_blank" rel="noopener" aria-label="Open the prompts folder on GitHub"><svg class="ic"><use href="#i-github"/></svg></a>
+        </div>
+        <div class="srow key-row"><span class="lead"><svg class="ic"><use href="#i-key"/></svg></span>
+            <button class="keybox" id="ghKeyBox" aria-label="GitHub key"><span class="kdots">••••••••••••</span><svg class="ic"><use href="#i-paste"/></svg></button>
+            <a class="klight" id="ghKeyLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" aria-label="Make a GitHub key"><span id="ghKeyLed"></span></a>
         </div>
         <div class="srow"><span class="lead"><svg class="ic"><use href="#i-kbd"/></svg></span><div id="keyRow"></div></div>
     </div>
@@ -577,7 +600,8 @@
     let slotOrder = (() => { const o = store.get('lpd_slotorder', null); return Array.isArray(o) && o.length === 3 && SLOTS.every(k => o.includes(k)) ? o : SLOTS.slice(); })();
     let view = store.get('lpd_view', slotOrder[0]); if (!SLOTS.includes(view)) view = slotOrder[0];
     const saveSlots = () => store.set('lpd_slots', slotText);
-    const fx = {}, busy = {}, warnOf = {};
+    const fx = {}, busy = {}, warnOf = {}, ghWait = {};
+    let ghKey = store.get('lpd_ghkey', ''), ghKeyBad = false, ghRun = null;                              // GitHub key (fine-grained token) for starting the bulletin fetch
     let lastPlaySlot = null;
 
     // phrases = non-empty lines; a blank line starts the next news; every slot starts a news
@@ -641,13 +665,15 @@
             b.classList.toggle('loaded', !!(r && r.e > r.s));
             b.classList.toggle('viewing', view === k);
             b.classList.toggle('playing', ps === k);
-            b.classList.toggle('ok', fx[k] === 'ok'); b.classList.toggle('bad', fx[k] === 'bad');
-            b.classList.toggle('busy', !!busy[k]);
+            b.classList.toggle('ok', fx[k] === 'ok'); b.classList.toggle('old', fx[k] === 'old'); b.classList.toggle('bad', fx[k] === 'bad');
+            b.classList.toggle('busy', !!busy[k] && !ghWait[k]); b.classList.toggle('wait', !!ghWait[k] && !fx[k]);
             b.classList.toggle('syncbad', !!psFail[k === 'I' ? 'prompt' : 'promptB']);
-            b.querySelector('.sl-t').textContent = fx[k] === 'ok' ? '✓' : fx[k] === 'bad' ? '✕' : k;
+            b.querySelector('.sl-t').textContent = fx[k] === 'ok' || fx[k] === 'old' ? '✓' : fx[k] === 'bad' ? '✕' : k;
         });
+        $('gearBtn').classList.toggle('bad', !!ghKey && ghKeyBad);
     }
-    function flashSlot(k, ok) { fx[k] = ok ? 'ok' : 'bad'; renderSlots(); clearTimeout(flashSlot['t' + k]); flashSlot['t' + k] = setTimeout(() => { delete fx[k]; renderSlots(); }, 1000); }
+    // tone: 'ok' (green ✓), 'old' (amber ✓: copied, but not today's bulletin), 'bad' (red ✕: nothing copied)
+    function flashSlot(k, tone) { fx[k] = tone; renderSlots(); clearTimeout(flashSlot['t' + k]); flashSlot['t' + k] = setTimeout(() => { delete fx[k]; renderSlots(); }, tone === 'old' ? 2200 : 1000); }
     function setView(k, quiet) {
         view = k; store.set('lpd_view', view); renderList(); renderSlots();
         const row = active && $(`row-${currentIdx}`);
@@ -919,13 +945,13 @@
         const txt = (e.clipboardData || window.clipboardData).getData('text'); if (!txt || !txt.trim()) return;
         e.preventDefault();
         const k = view;
-        if (active) { flashSlot(k, false); return; }               // no paste during a session
+        if (active) { flashSlot(k, 'bad'); return; }               // no paste during a session
         const old = slotText[k];
         if (old) store.set('lpd_trash', { k, text: old });
         pasteUndo = !!old;
         slotText[k] = txt; saveSlots(); rebuild();
         const w = pasteCheck(k, txt);
-        if (w) warnOf[k] = w; else { delete warnOf[k]; flashSlot(k, true); }
+        if (w) warnOf[k] = w; else { delete warnOf[k]; flashSlot(k, 'ok'); }
         renderWarn();
         const d = $('dock'); d.classList.remove('flash'); void d.offsetWidth; d.classList.add('flash');
     });
@@ -1036,12 +1062,81 @@
             if (!items.length) throw new Error('NODATA');
             return newsText(items);
         }
-        const base = dataBase(); if (!base) throw new Error('NOREPO');
-        const d = await fetchJSON(`${base}${k === 'M' ? 'morning-news' : 'evening-news'}.json?t=${Date.now()}`);
-        const it = (d.items || [])[0]; if (!it) throw new Error('NODATA');
+        let it = await latestItem(k);
+        if (!isFresh(k, it) && ghKey && ghRepoOk()) {
+            ghWait[k] = true; renderSlots();
+            try { if ((await ghFetchRun()) === 'ok') it = await latestItem(k); } finally { delete ghWait[k]; renderSlots(); }
+        }
+        if (!it) throw new Error('NODATA');
         const text = bulletinText(htmlToBlocks(it.html)); if (!text) throw new Error('NODATA');
-        return text;
+        return { text, fresh: isFresh(k, it) };
     }
+
+    // --- FRESH BULLETINS: the GitHub key starts the repo's fetch when the stored bulletin is not the latest AIR could have posted ---
+    const KIND = { M: 'morning-news', E: 'evening-news' }, PUB_MIN = { M: 8 * 60 + 15, E: 21 * 60 };   // AIR posts at 8:15 and 21:00 IST
+    const bulItem = {};                                                                                  // k -> newest stored item
+    function istMinutes() { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()); const g = t => +p.find(x => x.type === t).value; return g('hour') * 60 + g('minute'); }
+    const expectedDay = k => istMinutes() >= PUB_MIN[k] ? istDay(0) : istDay(-1);
+    const isFresh = (k, it) => !!it && String(it.published || '').slice(0, 10) >= expectedDay(k);
+    const ghRepoOk = () => /^[\w.-]+\/[\w.-]+$/.test(repoSlug());
+    const ghHead = () => ({ Authorization: 'Bearer ' + ghKey, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' });
+    async function ghApi(path, init = {}, ms = 20000) {
+        const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
+        try { return await fetch(`https://api.github.com/repos/${repoSlug()}${path}`, Object.assign({ cache: 'no-store', signal: ac.signal }, init, { headers: Object.assign(ghHead(), init.headers || {}) })); }
+        finally { clearTimeout(t); }
+    }
+    // newest stored item: read through the GitHub API when a working key is saved (no cache delay), else the raw file
+    async function latestItem(k) {
+        if (isFresh(k, bulItem[k])) return bulItem[k];
+        let d = null;
+        if (ghKey && !ghKeyBad && ghRepoOk()) {
+            try { const r = await ghApi(`/contents/data/${KIND[k]}.json?ref=main`, { headers: { Accept: 'application/vnd.github.raw+json' } }); if (r.ok) d = await r.json(); else if (r.status === 401) setKeyBad(true); } catch (_) {}
+        }
+        if (!d) { const base = dataBase(); if (!base) throw new Error('NOREPO'); d = await fetchJSON(`${base}${KIND[k]}.json?t=${Date.now()}`); }
+        const it = (d.items || [])[0]; if (it) bulItem[k] = it;
+        return it;
+    }
+    function setKeyBad(v) { if (ghKeyBad === v) return; ghKeyBad = v; renderKeyRow(); renderSlots(); }
+    // one run fetches both bulletins; a second caller waits for the run already going. Result: 'ok', 'refused' (key) or 'error'
+    function ghFetchRun() {
+        if (ghRun) return ghRun;
+        ghRun = (async () => {
+            const wf = '/actions/workflows/fetch-bulletins.yml', list = async () => { const r = await ghApi(`${wf}/runs?event=workflow_dispatch&per_page=5`); if (r.status === 401 || r.status === 403 || r.status === 404) throw new Error('REFUSED'); if (!r.ok) throw new Error('HTTP'); return (await r.json()).workflow_runs || []; };
+            try {
+                const before = Math.max(0, ...(await list()).map(x => x.id));
+                const d = await ghApi(`${wf}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
+                if (d.status === 401 || d.status === 403 || d.status === 404) throw new Error('REFUSED');
+                if (!d.ok) throw new Error('HTTP');
+                setKeyBad(false);
+                const end = Date.now() + 150000;
+                while (Date.now() < end) {
+                    await new Promise(r => setTimeout(r, 3000));
+                    const run = (await list()).find(x => x.id > before);
+                    if (run && run.status === 'completed') { Object.keys(bulItem).forEach(x => delete bulItem[x]); return run.conclusion === 'success' ? 'ok' : 'error'; }
+                }
+                return 'error';
+            } catch (e) { if (e.message === 'REFUSED') { setKeyBad(true); return 'refused'; } return 'error'; }
+        })().finally(() => { ghRun = null; });
+        return ghRun;
+    }
+    // on load: if M or E is old and a key is saved, fetch silently
+    async function bgFresh() {
+        if (!ghKey || !ghRepoOk()) return;
+        try { const its = await Promise.all(['M', 'E'].map(latestItem)); if (its.some((it, i) => !isFresh('ME'[i], it))) await ghFetchRun(); } catch (_) {}
+    }
+    function renderKeyRow() {
+        const b = $('ghKeyBox'); if (!b) return;
+        b.classList.toggle('has', !!ghKey); b.classList.toggle('bad', ghKeyBad);
+        $('ghKeyLed').className = !ghKey ? '' : ghKeyBad ? 'bad' : 'good';
+    }
+    $('ghKeyBox').onclick = async (e) => {
+        e.currentTarget.blur();
+        let t = ''; try { t = ((await navigator.clipboard.readText()) || '').trim(); } catch (_) {}
+        if (!/^(github_pat_|ghp_)[\w]{20,}$/.test(t)) { ghKeyBad = true; renderKeyRow(); setTimeout(() => { ghKeyBad = false; renderKeyRow(); }, 900); return; }
+        ghKey = t; store.set('lpd_ghkey', ghKey); ghKeyBad = false; Object.keys(bulItem).forEach(x => delete bulItem[x]); renderKeyRow(); renderSlots();
+        try { const r = await ghApi('/actions/workflows/fetch-bulletins.yml'); setKeyBad(!r.ok); } catch (_) {}
+    };
+    $('ghKeyBox').oncontextmenu = (e) => { e.preventDefault(); ghKey = ''; store.set('lpd_ghkey', ''); setKeyBad(false); renderKeyRow(); renderSlots(); };
     async function copyText(txt) {
         try { await navigator.clipboard.writeText(txt); return true; }
         catch (e) {
@@ -1055,11 +1150,13 @@
     async function fetchCopy(k) {
         if (busy[k]) return;
         busy[k] = true; renderSlots();
-        const recent = slotSrc[k] && Date.now() - slotSrc[k].t < 60000;      // a second click right after a slow fetch copies at once
+        const recent = slotSrc[k] && slotSrc[k].fresh !== false && Date.now() - slotSrc[k].t < 60000;      // a second click right after a slow fetch copies at once
+        let fresh = recent ? true : null;
         const textP = (async () => {
             if (!recent) {
-                const [text] = await Promise.all([fetchSource(k), syncPrompts(true)]);
-                slotSrc[k] = { text, t: Date.now() }; store.set('lpd_src', slotSrc);
+                const [src] = await Promise.all([fetchSource(k), syncPrompts(true)]);
+                const o = typeof src === 'string' ? { text: src, fresh: true } : src; fresh = o.fresh;
+                slotSrc[k] = { text: o.text, t: Date.now(), fresh: o.fresh }; store.set('lpd_src', slotSrc);
             }
             const p = ((k === 'I' ? opts.prompt : opts.promptB) || '').trim();
             return (p ? p + '\n\n' : '') + slotSrc[k].text;
@@ -1074,7 +1171,7 @@
         } catch (e) {
             try { ok = await copyText(await textP); } catch (_) { ok = false; }
         }
-        busy[k] = false; flashSlot(k, ok);
+        busy[k] = false; flashSlot(k, !ok ? 'bad' : fresh === false ? 'old' : 'ok');
     }
 
     // --- KEYBOARD SHORTCUTS (editable) ---
@@ -1307,7 +1404,9 @@
         renderKeys(); applyOpts(); applySpkCols(); initVoices(); renderVoiceCard();
         renderSettings(); renderDelays(); renderWPM();
         renderList(); renderSlots(); renderPP(); renderProgress(); setUp();
+        renderKeyRow();
         setTimeout(() => syncPrompts(false), 0);
+        setTimeout(bgFresh, 1500);
     })();
 </script>
 </body>

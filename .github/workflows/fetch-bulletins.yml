@@ -2,11 +2,10 @@ name: Fetch AIR bulletins
 
 on:
   schedule:
-    # UTC. Two tries after each bulletin (IST = UTC+5:30): ~9:30 and ~11:00 IST, ~22:00 and ~23:30 IST
-    - cron: "0 4 * * *"
-    - cron: "30 5 * * *"
-    - cron: "30 16 * * *"
-    - cron: "0 18 * * *"
+    # UTC. Hourly tries after each bulletin (IST = UTC+5:30): 8:47 to 14:47 IST and 21:47 to 0:47 IST.
+    # GitHub often runs these late or skips them; the page's GitHub key starts a run itself when a bulletin is old.
+    - cron: "17 3-9 * * *"
+    - cron: "17 16-19 * * *"
   workflow_dispatch:
 
 permissions:

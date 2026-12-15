@@ -234,3 +234,14 @@ AIR's layout varies: some Morning bulletins write "TODAY'S NEWSPAPERS HEADLINES:
 - Mouse wheel range 20 to 30 in 0.5 steps (was 19–25). A saved value outside is moved to the nearest end. Above about 28.5 gross (effort 5.5, pause 30) is beyond the measured handwriting ceiling: headroom, not a target.
 - Standing line: a 4px bar along the bottom of the WPM box, 20 to 30, red below 22.2 (a 4,000-word paper in 180 min), yellow to 25 (serious aspirants, 4,500 words), green above; a white tick marks the current gross. Borders are for 5.5 letters per word and move with the effort setting.
 - Range changed to 20 to 27 (green 25 to 27): realistic top; target gross 25 (active 30).
+
+## 16. Fresh bulletins with a GitHub key (15 Dec)
+
+- Cause: GitHub ran the scheduled fetch hours late or not at all (15 Dec morning: none by 13:19 IST), so right-click copied yesterday's bulletin.
+- Settings, key row (below Prompts): box shows dots when a key is saved; click pastes the key from the clipboard, right-click clears it. Light box: empty ring = no key, green = works, red = refused; click opens GitHub's new-token page. Key: fine-grained token, air-news only, Actions read and write, Contents read-only. Stored only in the browser (`lpd_ghkey`).
+- Fresh = the stored bulletin is the newest AIR could have posted (morning after 8:15 IST, evening after 21:00 IST, else the day before).
+- Right-click M or E: fresh → copy, green ✓. Old and a key saved → the slot shows a still clock (slot colour) while the page starts the repo's fetch and waits for it (about 20–40 s), then green ✓ (new bulletin) or amber ✓ with amber fill (copied, still old: AIR has not posted, or the key failed). No key → amber ✓ at once. Red ✕ only when the clipboard copy fails. Every right-click on old data tries again.
+- One run fetches both bulletins; a right-click during a run waits for it. On page load the page checks silently and starts a run if M or E is old (no clock).
+- Key refused: Settings button turns red (like the mic button for a missing voice), key light red; clears on the next run that works.
+- With a key, the data is read through the GitHub API (no raw-file cache delay).
+- Workflow schedule: hourly tries 8:47–14:47 and 21:47–0:47 IST as a backup.
