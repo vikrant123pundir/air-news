@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2230%22%20height%3D%2230%22%20rx%3D%227%22%20fill%3D%22%23121212%22/%3E%3Crect%20x%3D%2213%22%20y%3D%223%22%20width%3D%226%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23fbbf24%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2218%22%20r%3D%2210%22%20fill%3D%22none%22%20stroke%3D%22%23fbbf24%22%20stroke-width%3D%222.6%22/%3E%3Cpath%20d%3D%22M16%2018V12%22%20stroke%3D%22%23fafafa%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M16%2018l4%202%22%20stroke%3D%22%23ef4444%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lexical Precision Dictator - V68</title>
+    <style>
+        :root { --grey: #94a3b8; --accent: #3b82f6; --bg: #050505; --card: #121212; --text: #fafafa; --yellow: #fbbf24; --red: #ef4444; --green: #10b981; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 10px 0; box-sizing: border-box; }
+        button { font-family: inherit; cursor: pointer; }
+        svg.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+        .rw { width: min(900px, calc(100% - 24px)); margin-left: auto; margin-right: auto; box-sizing: border-box; flex-shrink: 0; }
+        @keyframes pulse-glow { 0% { opacity: 0.4; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0.4; transform: scale(0.9); } }
+        @keyframes syncpulse { from { opacity: 0.25; } to { opacity: 1; } }
+
+        /* ---- phrase list ---- */
+        #area { flex: 1 1 0; min-height: 0; position: relative; }
+        #dock { position: absolute; inset: 0; overflow-y: auto; padding: 8px 12px; background: var(--bg); border: 1px solid #161616; border-radius: 10px; scroll-behavior: smooth; }
+        body.hide-list #dock { visibility: hidden; }
+        #emptyMsg { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: #8a8a8a; font-size: 15px; }
+        #warn { position: absolute; top: 8px; left: 12px; right: 12px; z-index: 5; display: none; align-items: center; background: #241c08; border: 1px solid var(--yellow); color: var(--yellow); border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        #warn.show { display: flex; }
+        .analysis-table { width: 100%; border-collapse: collapse; }
+        .analysis-table tr { cursor: pointer; transition: background 0.2s; }
+        .analysis-table td { padding: 12px; border-bottom: 1px solid #111; vertical-align: middle; }
+        .phrase-cell { position: relative; padding-left: 16px !important; color: var(--green); font-size: 1.1rem; line-height: 1.5; }
+        .time-cell { color: var(--yellow); text-align: right; font-family: monospace; width: 95px; font-size: 0.95rem; }
+        .active-row { background: rgba(59, 130, 246, 0.25) !important; }
+        .spk { position: absolute; left: 0; top: 0; bottom: -1px; width: 5px; }
+        .spk.t { top: 3px; }
+        .spk.b { bottom: 0; }
+        tr.ngap { cursor: default; }
+        tr.ngap td { height: 14px; padding: 0; border-bottom: 0; }
+        body.no-spk .spk, body.no-spk #spkEdge { display: none; }
+        .flash { animation: areaflash 0.6s ease-out; }
+        @keyframes areaflash { from { box-shadow: 0 0 0 2px var(--accent); } to { box-shadow: 0 0 0 2px transparent; } }
+
+        /* ---- progress row ---- */
+        .status-row { display: flex; align-items: center; gap: 8px; background: #111; border: 1px solid #222; border-radius: 10px; padding: 8px 14px; }
+        .pwrap { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; gap: 4px; }
+        .plabs, .psegs { display: flex; gap: 3px; }
+        .plabs { height: 13px; }
+        .plab { min-width: 0; padding-left: 2px; font: 600 11px 'Monaco', monospace; line-height: 13px; color: #8a8a8a; white-space: nowrap; overflow: hidden; }
+        .plab.end { overflow: visible; display: flex; justify-content: flex-end; padding: 0 2px 0 0; }
+        .psegs { height: 8px; }
+        .pseg { min-width: 0; height: 100%; border-radius: 6px; overflow: hidden; }
+        .pfill { height: 100%; }
+        #limLine { position: absolute; top: 14px; height: 14px; width: 2px; border-radius: 1px; background: #fafafa; display: none; }
+        .chip { display: inline-flex; align-items: center; gap: 5px; font: 700 13px 'Monaco', monospace; padding: 2px 9px; border-radius: 10px; border: 1px solid; white-space: nowrap; box-sizing: border-box; }
+        .chip .ic { width: 13px; height: 13px; }
+        #spentT { min-width: 6ch; text-align: right; } #totT { min-width: 6ch; text-align: left; } #credChip { min-width: 7ch; justify-content: center; } #newsChipTxt { min-width: 5ch; text-align: center; }
+        #limChip { background: #1a1a1a; color: #fafafa; border-color: #444; }
+        #limChip.locked { border-color: #fafafa; }
+        #limChip .sl { color: #8a8a8a; }
+        #credChip { color: var(--yellow); border-color: var(--yellow); }
+        #credChip.out { color: var(--red); border-color: var(--red); }
+
+        /* ---- button row ---- */
+        .btns { display: flex; gap: 8px; position: relative; height: 44px; }
+        .sq { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #1a1a1a; border: 1px solid #2a2a2a; color: #9ca3af; }
+        .sq.on { color: var(--accent); border-color: var(--accent); }
+        .sq.bad { color: var(--red); border-color: var(--red); }
+        #ppBtn { border-color: transparent; color: var(--green); }
+        #ppBtn.run, #ppBtn.paused { color: var(--yellow); }
+        #ppBtn .i-pause, #ppBtn.run .i-play { display: none; }
+        #ppBtn.run .i-pause { display: block; }
+        #stopBtn { color: #444; }
+        #stopBtn.live { color: var(--red); }
+        #wpmBox { position: relative; overflow: hidden; flex: 1 1 auto; min-width: 120px; height: 44px; border-radius: 8px; border: 1px solid #262626; background: #121212; display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 8px 12px; box-sizing: border-box; }
+        /* where the gross WPM stands, 20 to 30: red below the paper's need, yellow to serious-aspirant level, green above */
+        #wpmZones { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; display: flex; }
+        #wpmZones i { display: block; height: 100%; }
+        #wpmTick { position: absolute; bottom: 0; width: 3px; height: 8px; margin-left: -1px; border-radius: 1px; background: #fafafa; }
+        #wpmGross { font: 800 22px 'Monaco', monospace; color: var(--accent); }
+        #wpmActive { font: 700 15px 'Monaco', monospace; color: var(--grey); display: none; }
+        #wpmBox.both #wpmActive { display: inline; }
+        #wpmLab { font: 700 9px 'Inter', sans-serif; letter-spacing: 0.06em; color: #8a8a8a; }
+        #wpmBox.flash { border-color: var(--red); }
+        #wpmBox.flash #wpmGross { color: var(--red); }
+        .slot { position: relative; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border-radius: 8px; font: 800 15px 'Inter', sans-serif; border: 1px solid #2a2a2a; background: #141414; color: #555; }
+        .slot.loaded { color: var(--c); }
+        .slot.viewing { border-color: var(--c); background: #202020; }
+        .slot.playing { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--c); }
+        .slot { display: flex; align-items: center; justify-content: center; }
+        .slot.ok { color: var(--green); border-color: var(--green); background: rgba(16,185,129,0.14); }
+        .slot.old { color: var(--yellow); border-color: var(--yellow); background: rgba(251,191,36,0.16); }
+        .slot.bad { color: var(--red); }
+        .slot .sl-c { display: none; width: 22px; height: 22px; color: var(--c); }
+        .slot.wait .sl-c { display: block; }
+        .slot.wait .sl-t { display: none; }
+        .slot.busy .sl-t { animation: syncpulse 0.6s ease-in-out infinite alternate; }
+        .slot .sdot { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); display: none; }
+        .slot.syncbad .sdot { display: block; }
+
+        /* ---- popups ---- */
+        .pop { display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 300; background: #0c0c0c; border: 1px solid #2a2a2a; border-radius: 10px; padding: 14px; box-shadow: 0 12px 40px rgba(0,0,0,0.8); max-height: 75vh; overflow-y: auto; box-sizing: border-box; overscroll-behavior: contain; }
+        .btns.up > .pop { top: auto; bottom: calc(100% + 6px); }
+        #gearPop { width: 660px; }
+        #gearPop.open { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+        #micPop { right: 52px; width: 560px; padding: 10px; }
+        #micPop.open { display: flex; flex-direction: column; gap: 8px; }
+
+        /* ---- settings: one column, an icon leads each row; numbers change with the mouse wheel ---- */
+        #gearPop { width: 396px; }
+        #gearPop.open { display: flex; flex-direction: column; gap: 12px; }
+        .srow { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+        .lead { flex: 0 0 32px; display: flex; align-items: center; justify-content: center; color: #7a7a7a; }
+        .lead .ic { width: 22px; height: 22px; }
+        .tog { flex: 1; min-width: 0; height: 40px; display: flex; align-items: center; justify-content: center; background: #151515; color: #9a9a9a; border: 1px solid #2a2a2a; border-radius: 8px; font: 700 11.2px 'Inter', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; padding: 0; }
+        .tog.on { color: var(--accent); border-color: var(--accent); background: rgba(59,130,246,0.12); }
+        .nbmid { flex: 1; min-width: 0; height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; background: #151515; border: 1px solid #333; border-radius: 8px; box-sizing: border-box; cursor: ns-resize; }
+        .nbmid b { font: 700 16px 'Monaco', monospace; color: #ddd; }
+        .nbmid input { width: 64px; flex: none; box-sizing: border-box; background: transparent; border: 0; color: #ddd; text-align: right; font: 700 16px 'Monaco', monospace; outline: none; padding: 0; -moz-appearance: textfield; }
+        .nbmid input::-webkit-inner-spin-button, .nbmid input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        .msu { font-size: 0.75rem; color: #9a9a9a; }
+        .op { color: #666; font-weight: 700; }
+        .rd { flex: 0 0 52px; text-align: center; font: 700 14px 'Monaco', monospace; color: var(--yellow); }
+        .prompts-row { padding-top: 12px; border-top: 1px solid #1f1f1f; }
+        .key-row { padding-bottom: 12px; border-bottom: 1px solid #1f1f1f; }
+        .keybox { flex: 1; min-width: 0; height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0; background: #151515; border: 1px solid #333; border-radius: 8px; cursor: pointer; }
+        .keybox .kdots { display: none; font: 700 15px 'Monaco', monospace; letter-spacing: 0.12em; color: #9a9a9a; }
+        .keybox .ic { width: 20px; height: 20px; color: #6a6a6a; }
+        .keybox.has .kdots { display: block; }
+        .keybox.has .ic { display: none; }
+        .keybox.has.bad { border-color: var(--red); }
+        .klight { flex: 0 0 52px; height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: #151515; border: 1px solid #2a2a2a; border-radius: 8px; }
+        #ghKeyLed { width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; border: 2px solid #4a4a4a; }
+        #ghKeyLed.good { border: 0; background: var(--green); box-shadow: 0 0 8px var(--green); }
+        #ghKeyLed.bad { border: 0; background: var(--red); box-shadow: 0 0 8px var(--red); }
+        .pbtn { flex: 1; min-width: 0; height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #151515; color: #b5b5b5; border: 1px solid #2a2a2a; border-radius: 8px; padding: 0; font: 700 11.2px 'Inter', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
+        .pbtn:hover { color: var(--accent); border-color: var(--accent); }
+        .pbtn .ic { width: 18px; height: 18px; }
+        .plink { flex: 0 0 52px; height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: rgba(59,130,246,0.12); color: var(--accent); border: 1px solid var(--accent); border-radius: 8px; text-decoration: none; }
+        .plink .ic { width: 22px; height: 22px; }
+        #keyRow { flex: 1; min-width: 0; display: flex; gap: 4px; }
+        .key { flex: 1; min-width: 0; height: 40px; padding: 0; background: #1a1a1a; color: var(--yellow); border: 1px solid #333; border-radius: 8px; font: 700 11px 'Monaco', monospace; white-space: nowrap; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+        .key .ic { width: 13px; height: 13px; color: #8a8a8a; }
+        #keyRow { gap: 10px; align-items: flex-end; }
+        .kg { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+        .kg b { text-align: center; white-space: nowrap; font: 700 11.5px 'Inter', sans-serif; color: var(--accent); }
+        .kg div { display: flex; gap: 4px; }
+        .tog.two { flex-direction: column; gap: 2px; }
+        .tog.two i { font: 700 10px 'Monaco', monospace; font-style: normal; letter-spacing: 0; color: #666; }
+        .tog.two.on i { color: var(--yellow); }
+        .nbmid.col { flex-direction: column; gap: 2px; }
+        .nbmid .ic { width: 12px; height: 12px; color: #8a8a8a; }
+        .ldot { width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+        .ldot.amb { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+        .ldot.red { background: var(--red); box-shadow: 0 0 8px var(--red); }
+        .key.cap { border-color: var(--accent); color: var(--accent); animation: pulse-glow 1s infinite; }
+        .key.bad { border-color: var(--red); color: var(--red); }
+        .key.rst { color: #8a8a8a; }
+        .key.rst .ic { width: 15px; height: 15px; }
+        .slot.drag { opacity: 0.45; outline: 1px dashed var(--c); }
+
+        /* ---- voices: studio, male, female ---- */
+        .vrows { display: flex; flex-direction: column; gap: 4px; }
+        .vrow { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; background: transparent; border: 1px solid transparent; border-radius: 6px; text-align: left; }
+        .vrow:hover { background: #181818; }
+        .vrow.on { background: #1a1a1a; border-color: var(--ink); }
+        .vline { flex: 0 0 4px; height: 16px; border-radius: 2px; background: var(--col); }
+        .vlab { flex: 0 0 60px; font: 700 10px 'Inter', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink); }
+        .vname { flex: 1; min-width: 0; font: 700 13px 'Inter', sans-serif; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .vname.miss { color: var(--red); }
+        .vrow svg { width: 10px; height: 10px; fill: none; stroke: #777; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+        #vgridWrap { display: none; flex-direction: column; gap: 8px; border-top: 1px solid #1f1f1f; padding-top: 8px; }
+        #vgridWrap.open { display: flex; }
+        .vp-head { display: flex; align-items: center; gap: 8px; }
+        .vp-head .vlab { flex: 0 0 auto; min-width: 64px; font-size: 11px; }
+        .vtabs { flex: 1; display: flex; gap: 4px; }
+        .vtab { flex: none; height: 26px; padding: 0 12px; background: transparent; color: #8a8a8a; border: 1px solid transparent; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+        .vtab:hover { color: #d4d4d4; }
+        .vtab.on { background: #1f1f1f; color: #fafafa; border-color: #3a3a3a; }
+        .vregs { display: flex; margin-left: 6px; border: 1px solid #2a2a2a; border-radius: 6px; overflow: hidden; }
+        .vreg { height: 24px; padding: 0 10px; border: 0; background: #141414; color: #8a8a8a; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
+        .vreg:hover { color: #d4d4d4; }
+        .vreg.on { background: #1e3a8a; color: #fafafa; }
+        .vdots { display: flex; gap: 10px; padding-right: 4px; }
+        .vdot { flex: none; width: 16px; height: 16px; padding: 0; border: 0; border-radius: 50%; box-sizing: border-box; }
+        .vdot.none { background: transparent; border: 2px solid #777; }
+        .vdot.on { box-shadow: 0 0 0 2px #0c0c0c, 0 0 0 4px #e5e5e5; }
+        .vgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+        .vt { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 4px 8px; background: #121212; border: 1px solid #262626; border-radius: 6px; text-align: left; }
+        .vt b { max-width: 100%; font: 700 12px 'Inter', sans-serif; color: #d4d4d4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .vt span { max-width: 100%; font: 500 10px 'Inter', sans-serif; color: #8a8a8a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .vt:hover { border-color: #3a3a3a; }
+        .vt.on { background: #1a1a1a; border-color: var(--ink); }
+        .vt.on b { color: var(--ink); }
+        .vt.hid { background: #0f0f0f; border: 1px dashed #333; opacity: 0.55; }
+        .vt.hid b { color: #555; text-decoration: line-through; }
+        .veye { margin-left: 6px; height: 26px; padding: 0 8px; display: flex; align-items: center; gap: 5px; background: transparent; border: 1px solid #2a2a2a; border-radius: 6px; color: #6a6a6a; font: 700 11px 'Monaco', monospace; }
+        .veye svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+        .veye.on { background: #1f1f1f; border-color: #3a3a3a; color: #e5e5e5; }
+        .veye.on .slash { display: none; }
+        .nmsg { padding: 14px; color: #777; font-size: 0.78rem; text-align: center; }
+
+        /* ---- phrase panel ---- */
+        .display-box { position: relative; text-align: center; padding: 14px 12px 8px; background: #1a1a1a; border-radius: 12px; border: 1px solid var(--accent); }
+        #phrase { padding: 0 34px; box-sizing: border-box; min-height: 1.7em; }
+        #phWrap { position: relative; display: inline-block; padding-bottom: 9px; white-space: nowrap; font-size: 26px; line-height: 1.35; }
+        #phBar { position: absolute; bottom: 0; height: 6px; border-radius: 3px; background: var(--accent); display: none; }
+        #currentText { color: #94a3b8; font-weight: 500; }
+        #countdown { font-family: 'Monaco', monospace; font-size: 1.8rem; color: var(--accent); font-weight: 700; line-height: 1.2; }
+        .cbar { display: none; height: 8px; background: #262626; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+        #barFill { height: 100%; width: 0; margin-left: auto; background: var(--accent); border-radius: 4px; }
+        body.no-bar #phBar, body.no-bar .cbar { display: none !important; }
+        body.hide-time #countdown { visibility: hidden; }
+        #pauseCount { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font: 800 40px 'Monaco', monospace; color: var(--yellow); pointer-events: none; }
+        #pauseCount.out { color: var(--red); }
+        body.paused #pauseCount { display: flex; }
+        body.paused #phrase, body.paused #countdown, body.paused .cbar { visibility: hidden; }
+        #spkEdge { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; border-radius: 11px 0 0 11px; background: transparent; pointer-events: none; }
+        .led-slot { position: absolute; top: 8px; right: 14px; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; z-index: 5; }
+        /* status light: hover shows how it moves; opens upward, since the phrase panel is the bottom row */
+        .led-legend { display: none; position: absolute; right: -6px; bottom: 20px; padding-bottom: 8px; width: max-content; text-align: left; cursor: default; z-index: 400; }
+        .led-slot:hover .led-legend { display: block; }
+        .lg2 { display: flex; align-items: flex-start; gap: 8px; padding: 16px 16px 92px; background: #0c0c0c; border: 1px solid #2a2a2a; border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,0.8); }
+        .lg2-n { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 42px; }
+        .lg2-n b { font: 600 10px 'Inter', sans-serif; color: #9ca3af; letter-spacing: 0.04em; }
+        .lg2-n .lt { display: flex; align-items: center; gap: 3px; white-space: nowrap; font: 700 10px 'Monaco', monospace; }
+        .lg2-n .lt .ic { width: 11px; height: 11px; stroke-width: 2; }
+        .lg2-a { display: flex; align-items: center; height: 10px; color: #555; }
+        .lg2-a .ic { width: 12px; height: 12px; stroke-width: 2; }
+        .lg2 > .lg2-n, .lg2 > .lg2-a { margin-top: 11px; }
+        .lg2-loop { position: relative; display: flex; align-items: flex-start; gap: 8px; border: 1px dashed var(--accent); border-radius: 10px; padding: 10px 12px 8px; }
+        .lg2-rep { position: absolute; top: -9px; right: 10px; background: #0c0c0c; color: var(--accent); display: flex; padding: 0 4px; }
+        .lg2-rep .ic { width: 14px; height: 14px; }
+        .lg2-retry { position: absolute; left: 12px; top: 100%; margin-top: 4px; width: 42px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        .lg2-retry svg.ar { width: 26px; height: 26px; }
+        .lg-dot { width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; display: block; }
+        .d-off { background: #222; border: 1px solid #444; }
+        .d-ready { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+        .d-speak { background: var(--accent); box-shadow: 0 0 0 4px rgba(59,130,246,0.35), 0 0 12px var(--accent); }
+        .d-buf { background: var(--yellow); box-shadow: 0 0 12px var(--yellow); }
+        .d-ping { background: var(--red); box-shadow: 0 0 12px var(--red); }
+        .status-led { width: 10px; height: 10px; border-radius: 50%; background: #222; border: 1px solid #333; box-sizing: border-box; transition: 0.3s; }
+        .led-active { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+        .led-ping { background: var(--red) !important; box-shadow: 0 0 15px var(--red) !important; }
+        .led-buffer { background: var(--yellow) !important; box-shadow: 0 0 12px var(--yellow) !important; }
+        .led-speaking { animation: pulse-glow 1s infinite; }
+    </style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+    <defs>
+        <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></symbol>
+        <symbol id="i-reset" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+        <symbol id="i-minus" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+        <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+        <symbol id="i-paper" viewBox="0 0 24 24"><path d="M4 4h13v15a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V4z"/><path d="M17 9h3v10a2 2 0 0 1-2 2"/><path d="M7 8h7M7 12h7M7 16h4"/></symbol>
+        <symbol id="i-list" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+        <symbol id="i-bars" viewBox="0 0 24 24"><rect x="3" y="9.5" width="18" height="5" rx="2.5"/></symbol>
+        <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"/></symbol>
+        <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="7" y1="12" x2="17" y2="12"/></symbol>
+        <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></symbol>
+        <symbol id="i-type" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></symbol>
+        <symbol id="i-pause2" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+        <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></symbol>
+        <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4"/><path d="M4 4h12l-2 4 2 4H4"/></symbol>
+        <symbol id="i-vol" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+        <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></symbol>
+        <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></symbol>
+        <symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+        <symbol id="i-kplay" viewBox="0 0 24 24"><polygon points="3 5 12 12 3 19 3 5" fill="currentColor"/><rect x="15" y="5" width="2.5" height="14" fill="currentColor" stroke="none"/><rect x="19.5" y="5" width="2.5" height="14" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-kstop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-left" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+        <symbol id="i-right" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+        <symbol id="i-skipb" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></symbol>
+        <symbol id="i-skipf" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></symbol>
+        <symbol id="i-repeat" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+        <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></symbol>
+        <symbol id="i-cup" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/></symbol>
+        <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M16 7l3 3M18.5 4.5l2 2"/></symbol>
+        <symbol id="i-paste" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></symbol>
+        <symbol id="i-wclock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+        <symbol id="i-zen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol>
+    </defs>
+</svg>
+
+<div class="rw" id="area">
+    <div id="dock"><table class="analysis-table"><tbody id="analysisBody"></tbody></table><div id="emptyMsg"></div></div>
+    <div id="warn"></div>
+</div>
+
+<div class="rw status-row">
+    <div class="pwrap">
+        <div class="plabs" id="plabs"></div>
+        <div class="psegs" id="psegs"></div>
+        <span id="limLine"></span>
+    </div>
+    <span class="chip" id="newsChip"><svg class="ic"><use href="#i-paper"/></svg><b id="newsChipTxt">0/0</b></span>
+    <button class="chip" id="limChip"><span id="spentT">00:00</span><span class="sl">/</span><span id="totT">00:00</span></button>
+    <span class="chip" id="credChip">0:00</span>
+</div>
+
+<div class="rw btns">
+    <button class="sq" id="ppBtn" aria-label="Play or pause"><svg class="ic i-play" viewBox="0 0 24 24"><polygon points="7,4 19,12 7,20" fill="currentColor" stroke="none"/></svg><svg class="ic i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" fill="currentColor" stroke="none"/></svg></button>
+    <button class="sq" id="stopBtn" aria-label="Stop"><svg class="ic" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/></svg></button>
+    <button id="wpmBox" aria-label="WPM"><span id="wpmGross">19.0</span><span id="wpmActive">/ 22.8</span><span id="wpmLab">GROSS WPM</span><span id="wpmZones"><i style="background:rgba(239,68,68,0.45)"></i><i style="background:rgba(251,191,36,0.45)"></i><i style="background:rgba(16,185,129,0.45)"></i></span><span id="wpmTick"></span></button>
+    <button class="slot" data-k="M" style="--c:#fbbf24" aria-label="Morning"><span class="sl-t">M</span><svg class="ic sl-c"><use href="#i-wclock"/></svg><i class="sdot"></i></button>
+    <button class="slot" data-k="E" style="--c:#60a5fa" aria-label="Evening"><span class="sl-t">E</span><svg class="ic sl-c"><use href="#i-wclock"/></svg><i class="sdot"></i></button>
+    <button class="slot" data-k="I" style="--c:#34d399" aria-label="International"><span class="sl-t">I</span><svg class="ic sl-c"><use href="#i-wclock"/></svg><i class="sdot"></i></button>
+    <button class="sq" id="zenBtn" aria-label="Zen"><svg class="ic"><use href="#i-zen"/></svg></button>
+    <button class="sq" id="micBtn" aria-label="Voices"><svg class="ic"><use href="#i-mic"/></svg></button>
+    <button class="sq" id="gearBtn" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
+
+    <div class="pop" id="micPop">
+        <div class="vrows">
+            <button class="vrow" data-k="studio" style="--col:var(--c-studio);--ink:var(--i-studio)"><i class="vline"></i><span class="vlab">studio</span><span class="vname"></span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <button class="vrow" data-k="male" style="--col:var(--c-male);--ink:var(--i-male)"><i class="vline"></i><span class="vlab">male</span><span class="vname"></span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <button class="vrow" data-k="female" style="--col:var(--c-female);--ink:var(--i-female)"><i class="vline"></i><span class="vlab">female</span><span class="vname"></span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+        </div>
+        <div id="vgridWrap">
+            <div class="vp-head"><i class="vline"></i><span class="vlab"></span><div class="vtabs"><button class="vtab" data-g="female">Female</button><button class="vtab" data-g="male">Male</button><div class="vregs"><button class="vreg" data-r="in">IN</button><button class="vreg" data-r="world">WORLD</button></div><button class="veye" id="vEye" aria-label="Show hidden voices"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line class="slash" x1="4" y1="20" x2="20" y2="4"/></svg><span id="vEyeN"></span></button></div><div class="vdots"></div></div>
+            <div class="vgrid"></div>
+        </div>
+    </div>
+
+    <div class="pop" id="gearPop">
+        <div class="srow" id="effRow"><span class="lead"><svg class="ic"><use href="#i-type"/></svg></span><button class="tog ef" data-v="5">5</button><button class="tog ef" data-v="5.25">5.25</button><button class="tog ef" data-v="5.5">5.5</button><button class="tog ef" data-v="5.75">5.75</button><button class="tog ef" data-v="6">6</button></div>
+        <div class="srow"><span class="lead"><svg class="ic"><use href="#i-pause2"/></svg></span><div class="nbmid col" id="readBox"><svg class="ic"><use href="#i-book"/></svg><b id="readVal" style="color:var(--grey)">10</b></div><span class="op">+</span><div class="nbmid col" id="brkBox"><svg class="ic"><use href="#i-cup"/></svg><b id="brkVal" style="color:var(--yellow)">20</b></div><span class="op">=</span><div class="nbmid col" id="totBox"><svg class="ic"><use href="#i-clock"/></svg><b id="pauseTxt" style="color:#fafafa">30</b></div></div>
+        <div class="srow" id="ivRow"><span class="lead"><svg class="ic"><use href="#i-unlock"/></svg></span><button class="tog two iv" data-v="10"><span>10</span><i></i></button><button class="tog two iv" data-v="15"><span>15</span><i></i></button><button class="tog two iv" data-v="20"><span>20</span><i></i></button><button class="tog two iv" data-v="25"><span>25</span><i></i></button><button class="tog two iv" data-v="30"><span>30</span><i></i></button></div>
+        <div class="srow"><span class="lead"><svg class="ic"><use href="#i-bell"/></svg></span><button class="tog ch" data-c="bell">Bell</button><button class="tog ch" data-c="beep">Beep</button><button class="tog ch" data-c="rise">Rise</button><button class="tog ch" data-c="gong">Gong</button><button class="tog ch" data-c="ding">Ding</button></div>
+        <div class="srow"><span class="lead"><svg class="ic"><use href="#i-vol"/></svg></span><div class="nbmid" id="volBox"><b id="volTxt">60</b><span class="msu">%</span></div></div>
+        <div class="srow"><span class="lead"><svg class="ic"><use href="#i-timer"/></svg></span><div class="nbmid" id="bufBox"><span class="ldot amb"></span><b id="bufVal">500</b><span class="msu">ms</span></div><div class="nbmid" id="retryBox"><span class="ldot red"></span><b id="retryVal">2.0</b><span class="msu">s</span></div></div>
+        <div class="srow prompts-row"><span class="lead"><svg class="ic"><use href="#i-file"/></svg></span>
+            <button class="pbtn" id="copyPrompt" aria-label="Copy the Categories prompt only"><svg class="ic"><use href="#i-copy"/></svg>Categories</button>
+            <button class="pbtn" id="copyPromptB" aria-label="Copy the Bulletins prompt only"><svg class="ic"><use href="#i-copy"/></svg>Bulletins</button>
+            <a class="plink" id="promptsLink" href="#" target="_blank" rel="noopener" aria-label="Open the prompts folder on GitHub"><svg class="ic"><use href="#i-github"/></svg></a>
+        </div>
+        <div class="srow key-row"><span class="lead"><svg class="ic"><use href="#i-key"/></svg></span>
+            <button class="keybox" id="ghKeyBox" aria-label="GitHub key"><span class="kdots">••••••••••••</span><svg class="ic"><use href="#i-paste"/></svg></button>
+            <a class="klight" id="ghKeyLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" aria-label="Make a GitHub key"><span id="ghKeyLed"></span></a>
+        </div>
+        <div class="srow"><span class="lead"><svg class="ic"><use href="#i-kbd"/></svg></span><div id="keyRow"></div></div>
+    </div>
+</div>
+
+<div class="rw display-box">
+    <div id="spkEdge"></div>
+    <div class="led-slot">
+        <div id="statusLed" class="status-led"></div>
+        <div class="led-legend"><div class="lg2">
+            <div class="lg2-n"><span class="lg-dot d-off"></span><b>off</b></div>
+            <span class="lg2-a"><svg class="ic"><use href="#i-right"/></svg></span>
+            <div class="lg2-n"><span class="lg-dot d-ready"></span><b>ready</b></div>
+            <span class="lg2-a"><svg class="ic"><use href="#i-right"/></svg></span>
+            <div class="lg2-loop">
+                <span class="lg2-rep"><svg class="ic"><use href="#i-repeat"/></svg></span>
+                <div class="lg2-n"><span class="lg-dot d-buf"></span><b>buffer</b><span class="lt" style="color:var(--yellow)"><svg class="ic"><use href="#i-timer"/></svg><span id="lgAmber">500 ms</span></span></div>
+                <span class="lg2-a"><svg class="ic"><use href="#i-right"/></svg></span>
+                <div class="lg2-n"><span class="lg-dot d-speak"></span><b>speak</b></div>
+                <span class="lg2-a"><svg class="ic"><use href="#i-right"/></svg></span>
+                <div class="lg2-n"><span class="lg-dot d-ready"></span><b>write</b></div>
+                <div class="lg2-retry">
+                    <svg class="ar" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke-linecap="round" aria-hidden="true"><defs><marker id="lgar" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#ef4444"/></marker><marker id="lgag" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#888"/></marker></defs><line x1="8" y1="1" x2="8" y2="23" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#lgar)"/><line x1="18" y1="25" x2="18" y2="3" stroke="#888" stroke-width="1.5" marker-end="url(#lgag)"/></svg>
+                    <div class="lg2-n"><span class="lg-dot d-ping"></span><b>retry</b><span class="lt" style="color:var(--red)"><svg class="ic"><use href="#i-timer"/></svg><span id="lgRetry">2 s</span></span></div>
+                </div>
+            </div>
+        </div></div>
+    </div>
+    <div id="phrase"><span id="phWrap"><span id="currentText">READY</span><span id="phBar"></span></span></div>
+    <div id="countdown">0.00s</div>
+    <div class="cbar" id="cbar"><div id="barFill"></div></div>
+    <div id="pauseCount">0:00</div>
+</div>
+
+<script>
+    const $ = id => document.getElementById(id);
+    const synth = window.speechSynthesis;
+    const DEFAULT_REPO = 'vikrant123pundir/air-news';
+    const SLOTS = ['M', 'E', 'I'];
+    const SNAME = { M: 'Morning', E: 'Evening', I: 'International' };
+    const SCOL = { M: '#fbbf24', E: '#60a5fa', I: '#34d399' };
+    const EXAM = 180;                                               // minutes in the exam
+    let chunks = [], newsStarts = [], ranges = {}, times = [], cum = [0], currentIdx = 0, advanceTimer, watchdogTimer;
+    let isPaused = false, active = false, speakToken = 0;
+    let audioCtx, oscillator, gainNode;
+
+    // --- STORAGE ---
+    const store = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    };
+    const esc = s => s.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    // --- SPEED: gross WPM over the 180-minute exam; the voice runs at active WPM ---
+    const cfg = Object.assign({ gross: null, showActive: false, effort: 5.5, read: 10, brk: 20, iv: 10, chime: 'bell', vol: 60, limitOn: false }, store.get('lpd_v68', {}));
+    if (cfg.gross == null) {                                    // first load: old active WPM at the old effort -> effort 6.5 -> gross, rounded down to 0.5
+        const w = parseFloat(localStorage.getItem('lpd_wpm')), a = parseFloat(localStorage.getItem('lpd_awl')) || 6;
+        cfg.gross = w > 0 ? Math.min(27, Math.max(20, Math.floor(w * a / 5.5 * (EXAM - 30) / EXAM * 2) / 2)) : 20;
+        cfg.effort = 5.5;
+    }
+    if (cfg.gross < 20 || cfg.gross > 27) cfg.gross = Math.min(27, Math.max(20, cfg.gross));      // range 20–27
+    const saveCfg = () => store.set('lpd_v68', cfg);
+    saveCfg();
+    const pauseTot = () => cfg.read + cfg.brk;
+    const limitMin = () => EXAM - pauseTot();
+    const activeWPM = () => cfg.gross * EXAM / limitMin();
+    const calculateWait = text => text.replace(/[^a-zA-Z0-9]/g, '').length / cfg.effort / activeWPM() * 60;
+
+    // --- AUDIO ENGINE (keeps the audio driver awake) + CHIMES ---
+    function initAudioEngine() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            oscillator = audioCtx.createOscillator();
+            gainNode = audioCtx.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(10, audioCtx.currentTime);
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function setEngineState(isActive) {
+        initAudioEngine();
+        if (gainNode && audioCtx) gainNode.gain.setTargetAtTime(isActive ? 0.01 : 0, audioCtx.currentTime, 0.015);
+        if (isActive) setLED('active');
+    }
+    function playChime(id = cfg.chime) {
+        initAudioEngine();
+        const ctx = audioCtx, t0 = ctx.currentTime + 0.03, vol = cfg.vol / 100 * 0.6;
+        if (vol <= 0) return;
+        const out = ctx.createGain(); out.gain.value = vol; out.connect(ctx.destination);
+        const tone = (f, at, dur, type, peak, f2) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = type || 'sine'; o.frequency.setValueAtTime(f, at);
+            if (f2) o.frequency.exponentialRampToValueAtTime(f2, at + dur * 0.8);
+            g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(peak || 1, at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+            o.connect(g); g.connect(out); o.start(at); o.stop(at + dur + 0.05);
+        };
+        if (id === 'bell') { tone(880, t0, 1.6); tone(1760, t0, 1.0, 'sine', 0.35); tone(2640, t0, 0.6, 'sine', 0.15); }
+        else if (id === 'beep') { tone(1046, t0, 0.15, 'triangle'); tone(1046, t0 + 0.25, 0.15, 'triangle'); }
+        else if (id === 'rise') { tone(440, t0, 0.8, 'sine', 1, 880); }
+        else if (id === 'ding') { tone(659, t0, 1.1); tone(1318, t0, 0.6, 'sine', 0.2); tone(523, t0 + 0.45, 1.4); tone(1046, t0 + 0.45, 0.7, 'sine', 0.2); }
+        else { tone(196, t0, 2.6); tone(392, t0, 2.0, 'sine', 0.45); tone(523, t0, 1.2, 'sine', 0.2); }
+    }
+
+    function fmtT(s) { s = Math.max(0, Math.floor(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+    function mmss(s) { const neg = s < -0.0005, a = Math.ceil(Math.abs(s) - 1e-6); return (neg ? '−' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0'); }
+
+    function setLED(state) {
+        const led = $('statusLed');
+        led.classList.remove('led-active', 'led-speaking', 'led-ping', 'led-buffer');
+        if (state === 'active') led.classList.add('led-active');
+        if (state === 'speaking') led.classList.add('led-active', 'led-speaking');
+        if (state === 'ping') led.classList.add('led-ping');
+        if (state === 'buffering') led.classList.add('led-buffer');
+    }
+
+    // --- THE PHRASE, AND THE BAR UNDER IT ---
+    const ph = { mode: 'none', total: 0 };
+    let phText = 'READY', phBar = false, lastF = 1, rafId = 0, bufTimer = 0;
+    const barColor = f => opts.barColor === 'blue' ? 'var(--accent)' : opts.barColor === 'grey' ? 'var(--grey)' : f <= 0.25 ? 'var(--red)' : f <= 0.5 ? 'var(--yellow)' : 'var(--accent)';
+    function hideBars() { $('phBar').style.display = 'none'; $('cbar').style.display = 'none'; $('countdown').style.color = ''; }
+    function showPhrase(text, withBar) {
+        phText = text; phBar = withBar;
+        const t = $('currentText'), wrap = $('phWrap'), box = $('phrase');
+        t.textContent = text;
+        wrap.style.fontSize = ''; wrap.style.whiteSpace = 'nowrap'; wrap.style.maxWidth = '';
+        ph.mode = 'none'; hideBars();
+        if (!withBar) return;
+        const avail = box.clientWidth - 68;
+        let fs = 26; wrap.style.fontSize = fs + 'px';
+        while (wrap.offsetWidth > avail && fs > 15) { fs--; wrap.style.fontSize = fs + 'px'; }
+        if (wrap.offsetWidth > avail) { wrap.style.whiteSpace = 'normal'; wrap.style.maxWidth = '100%'; wrap.style.fontSize = '22px'; ph.mode = 'plain'; return; }
+        ph.total = wrap.getBoundingClientRect().width; ph.mode = 'inline';
+    }
+    function setBar(f) {
+        f = Math.max(0, Math.min(1, f)); lastF = f;
+        const col = barColor(f);
+        $('countdown').style.color = col;
+        const pb = $('phBar'), cb = $('cbar');
+        if (ph.mode === 'inline') {
+            cb.style.display = 'none';
+            if (f <= 0) { pb.style.display = 'none'; return; }
+            const x = (1 - f) * ph.total;
+            pb.style.display = 'block'; pb.style.left = x + 'px'; pb.style.width = Math.max(0, ph.total - x) + 'px'; pb.style.background = col;
+        } else if (ph.mode === 'plain') {
+            pb.style.display = 'none'; cb.style.display = 'block';
+            const fill = $('barFill'); fill.style.width = (f * 100) + '%'; fill.style.background = col;
+        }
+    }
+    function refreshBar() { if (ph.mode !== 'none' && phBar) { const f = lastF; showPhrase(phText, true); setBar(f); } }
+    window.addEventListener('resize', refreshBar);
+
+    // --- VOICES: studio, male, female (in the mic popup) ---
+    const SPK = ['studio', 'male', 'female'];
+    const SPK_DOTS = { studio: ['#737373', '#a3a3a3', 'none'], male: ['#0ea5e9', '#6366f1', '#14b8a6'], female: ['#ec4899', '#f472b6', '#fb7185'] };
+    const SAMPLE = { studio: 'Studio voice. This is Akashvani News.', male: 'Male correspondent. Shailesh Menon, Akashvani News, Prague.', female: 'Female correspondent. Nitika Gupta, Akashvani News, Delhi.' };
+    let voiceOf = Object.assign({ studio: localStorage.getItem('lpd_voice') || '', male: '', female: '' }, store.get('lpd_voices', {}));
+    let spkCol = Object.assign({ studio: SPK_DOTS.studio[0], male: SPK_DOTS.male[0], female: SPK_DOTS.female[0] }, store.get('lpd_spkcol', {}));
+    let voiceList = [], vk = null, vtab = 'female', vreg = 'in', vShowHid = false, vHidden = store.get('lpd_vhidden', {});   // vHidden: voice name -> true (right-click a tile)      // vreg: 'in' = Indian voices, 'world' = other English voices (no overlap)
+    const GENDER_F = 'Swara Tanishaa Dhwani Sapna Sobhana Aarohi Pallavi Shruti Gul Neerja Heera Zira Hazel Susan Catherine Linda Libby Maisie Sonia Ana Aria Ava Emma Jenny Michelle Natasha Clara Yan Emily Asilia Molly Ezinne Rosa Luna Leah Imani'.split(' ');
+    const GENDER_M = 'Madhur Bashkar Niranjan Gagan Midhun Manohar Valluvar Mohan Salman Prabhat Ravi David Mark George Sean James Richard Ryan Thomas Andrew Brian Christopher Eric Guy Roger Steffan William Liam Sam Connor Chilemba Mitchell Abeo Wayne Luke Elimu'.split(' ');
+    function genderOf(head, name) {
+        const first = head.split(' ')[0];
+        if (GENDER_F.includes(first) || /female/i.test(name)) return 'female';
+        if (GENDER_M.includes(first) || /\bmale/i.test(name)) return 'male';
+        return '';
+    }
+    function applySpkCols() {
+        SPK.forEach(k => {
+            const c = spkCol[k];
+            document.body.style.setProperty('--c-' + k, c === 'none' ? 'transparent' : c);
+            document.body.style.setProperty('--i-' + k, c === 'none' ? '#9a9a9a' : c);
+        });
+    }
+    function voiceHead(name) {
+        const cut = name.indexOf(' - ');
+        return (cut < 0 ? name : name.slice(0, cut)).replace(/^Microsoft\s+/, '').replace(/\s+Online\s+\(Natural\)/i, '').replace(/([a-z])([A-Z])/g, '$1 $2').trim();
+    }
+    function initVoices() {
+        const all = synth.getVoices().filter(v => /^en/i.test(v.lang) || /-IN$/i.test(v.lang));   // English voices plus all Indian-language voices
+        if (!all.length) return;
+        const nat = all.filter(v => /\(Natural\)/i.test(v.name)), enAll = all.filter(v => /^en/i.test(v.lang));
+        const ORDER = ['India', 'United Kingdom', 'United States'];
+        const rank = p => { const i = ORDER.indexOf(p); return i < 0 ? 9 : i; };
+        voiceList = (nat.length ? nat : enAll).map(v => {
+            const cut = v.name.indexOf(' - ');
+            const region = cut < 0 ? v.lang : v.name.slice(cut + 3).trim();
+            const place = (region.match(/\(([^)]+)\)/) || [, region])[1];
+            const head = voiceHead(v.name);
+            return { name: v.name, head, region, place, g: genderOf(head, v.name), india: place === 'India' || /-IN$/i.test(v.lang), en: /^en/i.test(v.lang) };
+        }).sort((a, b) => rank(a.place) - rank(b.place) || a.place.localeCompare(b.place) || (b.en - a.en) || a.head.localeCompare(b.head) || a.region.localeCompare(b.region));
+        renderVoiceCard(); if (vk) renderVoicePop();
+    }
+    function voiceFor(k) {
+        if (voiceList.some(o => o.name === voiceOf[k])) return voiceOf[k];
+        const find = (re, not) => (voiceList.find(o => re.test(o.name) && o.name !== not) || {}).name;
+        const first = voiceList.length ? voiceList[0].name : '';
+        if (k === 'male') return find(/Prabhat|Ravi|Ryan|Thomas|Guy|Andrew|Brian|David|Mark/i) || first;
+        if (k === 'studio') return find(/Neerja|Heera/i) || find(/Sonia|Libby|Aria|Jenny|Emma|Zira/i) || first;
+        return find(/Sonia|Libby|Aria|Jenny|Emma|Neerja|Zira|Heera/i, voiceFor('studio')) || first;
+    }
+    function renderVoiceCard() {
+        let missing = false;
+        document.querySelectorAll('.vrow').forEach(b => {
+            const n = voiceFor(b.dataset.k), el = b.querySelector('.vname');
+            el.textContent = n ? voiceHead(n) : '—'; el.classList.toggle('miss', !n); if (!n) missing = true;
+            b.classList.toggle('on', b.dataset.k === vk);
+        });
+        $('micBtn').classList.toggle('bad', missing);
+    }
+    function renderVoicePop() {
+        const w = $('vgridWrap');
+        w.classList.toggle('open', !!vk);
+        if (!vk) return;
+        w.style.setProperty('--col', `var(--c-${vk})`); w.style.setProperty('--ink', `var(--i-${vk})`);
+        w.querySelector('.vlab').textContent = vk;
+        w.querySelector('.vdots').innerHTML = SPK_DOTS[vk].map(c => `<button class="vdot${c === 'none' ? ' none' : ''}${spkCol[vk] === c ? ' on' : ''}" data-c="${c}" aria-label="${c === 'none' ? 'No line' : c}"${c === 'none' ? '' : ` style="background:${c}"`}></button>`).join('');
+        w.querySelectorAll('.vtab').forEach(b => b.classList.toggle('on', b.dataset.g === vtab));
+        w.querySelectorAll('.vreg').forEach(b => b.classList.toggle('on', b.dataset.r === vreg));
+        const cur = voiceFor(vk);
+        const inList = voiceList.filter(o => (!o.g || o.g === vtab) && o.india === (vreg === 'in')), nHid = inList.filter(o => vHidden[o.name]).length;
+        $('vEye').classList.toggle('on', vShowHid); $('vEyeN').textContent = nHid || '';
+        w.querySelector('.vgrid').innerHTML = voiceList.length
+            ? inList.filter(o => vShowHid || !vHidden[o.name]).map(o => `<button class="vt${o.name === cur ? ' on' : ''}${vHidden[o.name] ? ' hid' : ''}" data-v="${esc(o.name)}"><b>${esc(o.head)}</b><span>${esc(o.region)}</span></button>`).join('')
+            : '<div class="nmsg">No voices found</div>';
+    }
+    function pickSpeaker(k) {
+        vk = vk === k ? null : k;
+        if (vk) { const cur = voiceList.find(o => o.name === voiceFor(vk)); vtab = (cur && cur.g) || (vk === 'male' ? 'male' : 'female'); vreg = !cur || cur.india ? 'in' : 'world'; }   // open where the chosen voice is
+        renderVoiceCard(); renderVoicePop(); fitPop();
+    }
+    function sayIn(text, name) {
+        if (active && !isPaused) togglePause();
+        synth.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        const v = synth.getVoices().find(x => x.name === name); if (v) u.voice = v;
+        u.rate = 0.95; synth.speak(u);
+    }
+    document.querySelectorAll('.vrow').forEach(b => b.onclick = (e) => { pickSpeaker(b.dataset.k); e.currentTarget.blur(); });
+    $('vgridWrap').addEventListener('click', (e) => {
+        const g = e.target.closest('.vtab');
+        if (g) { vtab = g.dataset.g; renderVoicePop(); return; }
+        if (e.target.closest('#vEye')) { vShowHid = !vShowHid; renderVoicePop(); fitPop(); return; }
+        const r = e.target.closest('.vreg');
+        if (r) { vreg = r.dataset.r; renderVoicePop(); fitPop(); return; }
+        const d = e.target.closest('.vdot');
+        if (d) { spkCol[vk] = d.dataset.c; store.set('lpd_spkcol', spkCol); applySpkCols(); renderVoicePop(); return; }
+        const t = e.target.closest('.vt'); if (!t || t.classList.contains('hid')) return;
+        voiceOf[vk] = t.dataset.v; store.set('lpd_voices', voiceOf);
+        renderVoiceCard(); renderVoicePop();
+        const c = chunks[Math.min(currentIdx, chunks.length - 1)];
+        sayIn(c ? c.text : SAMPLE[vk], voiceOf[vk]);
+    });
+    // right-click a voice tile: hide it (or bring a hidden one back); the eye shows hidden tiles
+    $('vgridWrap').addEventListener('contextmenu', (e) => {
+        const t = e.target.closest('.vt'); if (!t) return;
+        e.preventDefault();
+        if (vHidden[t.dataset.v]) delete vHidden[t.dataset.v]; else vHidden[t.dataset.v] = true;
+        store.set('lpd_vhidden', vHidden); renderVoicePop(); fitPop();
+    });
+    // with a speaker open in the mic popup, a click on a phrase makes it the active phrase and reads it in its own voice
+    function pickPhrase(idx) {
+        if (active && !isPaused) togglePause();
+        currentIdx = idx;
+        document.querySelectorAll('tr').forEach(r => r.classList.remove('active-row'));
+        const row = $(`row-${idx}`); if (row) row.classList.add('active-row');
+        const c = chunks[idx];
+        if (active) { showPhrase(c.text, true); $('countdown').textContent = times[idx].toFixed(2) + 's'; setBar(1); setEdge(c.spk); }
+        renderProgress(); renderSlots();
+        sayIn(c.text, voiceFor(c.spk));
+    }
+    const setEdge = k => { $('spkEdge').style.background = k ? `var(--c-${k})` : 'transparent'; };
+    synth.onvoiceschanged = initVoices;
+
+    // --- SLOTS: Morning, Evening, International ---
+    let slotText = Object.assign({ M: '', E: '', I: '' }, store.get('lpd_slots', {}));
+    if (!store.get('lpd_slots', null)) { const old = store.get('lpd_text', ''); if (old) slotText.M = old; }   // the old single text goes to Morning
+    let slotSrc = Object.assign({}, store.get('lpd_src', {}));                                              // k -> { text, t }: last fetched source
+    let slotOrder = (() => { const o = store.get('lpd_slotorder', null); return Array.isArray(o) && o.length === 3 && SLOTS.every(k => o.includes(k)) ? o : SLOTS.slice(); })();
+    let view = store.get('lpd_view', slotOrder[0]); if (!SLOTS.includes(view)) view = slotOrder[0];
+    const saveSlots = () => store.set('lpd_slots', slotText);
+    const fx = {}, busy = {}, warnOf = {}, ghWait = {};
+    let ghKey = store.get('lpd_ghkey', ''), ghKeyBad = false, ghRun = null;                              // GitHub key (fine-grained token) for starting the bulletin fetch
+    let lastPlaySlot = null;
+
+    // phrases = non-empty lines; a blank line starts the next news; every slot starts a news
+    // a [[STUDIO]] / [[MALE]] / [[FEMALE]] line sets the voice for the phrases after it; each news starts as studio
+    const MARK = /^\[\[\s*(STUDIO|MALE|FEMALE)\s*\]\]\s*/i;
+    function buildChunks() {
+        chunks = []; newsStarts = []; ranges = {};
+        slotOrder.forEach(k => {
+            const s = chunks.length, n0 = newsStarts.length;
+            let gap = true, spk = 'studio';
+            (slotText[k] || '').split(/\r?\n/).forEach(l => {
+                let t = l.replace(/\s+/g, ' ').trim();
+                if (!t) { gap = true; spk = 'studio'; return; }
+                const m = MARK.exec(t);
+                if (m) { spk = m[1].toLowerCase(); t = t.slice(m[0].length); if (!t) return; }
+                if (gap) newsStarts.push(chunks.length);
+                gap = false; chunks.push({ text: t, spk, slot: k });
+            });
+            ranges[k] = { s, e: chunks.length, n0, n: newsStarts.length - n0 };
+        });
+        recalc();
+    }
+    function recalc() { times = chunks.map(c => calculateWait(c.text)); cum = [0]; times.forEach(t => cum.push(cum[cum.length - 1] + t)); }
+    const newsOf = i => { let k = 0; newsStarts.forEach((st, n) => { if (st <= i) k = n; }); return k; };
+
+    // where a locked session ends: the limit inside a news item's first 25% ends at the previous news; later, the news is finished
+    function stopPoint() {
+        const L = limitMin() * 60, n = chunks.length;
+        if (cum[n] <= L) return { idx: n, t: cum[n], over: false };
+        for (let j = 0; j < newsStarts.length; j++) {
+            const s = newsStarts[j], e = j + 1 < newsStarts.length ? newsStarts[j + 1] : n, t0 = cum[s], d = cum[e] - t0;
+            if (t0 + d > L) return (L - t0) < 0.25 * d ? { idx: s, t: t0, over: true } : { idx: e, t: cum[e], over: true };
+        }
+        return { idx: n, t: cum[n], over: false };
+    }
+
+    function renderList() {
+        const r = ranges[view], body = $('analysisBody'), em = $('emptyMsg');
+        if (!r || r.s === r.e) { body.innerHTML = ''; em.textContent = SNAME[view] + ' is empty'; em.style.display = 'flex'; renderWarn(); return; }
+        em.style.display = 'none';
+        const starts = new Set(newsStarts); let h = '';
+        for (let i = r.s; i < r.e; i++) {
+            const c = chunks[i], prev = i > r.s ? chunks[i - 1] : null, next = i + 1 < r.e ? chunks[i + 1] : null, ns = i > r.s && starts.has(i);
+            const top = prev && !ns && prev.spk !== c.spk ? ' t' : '';
+            const bot = next && !starts.has(i + 1) && next.spk === c.spk ? '' : ' b';
+            h += (ns ? '<tr class="ngap"><td colspan="2"></td></tr>' : '') + `<tr id="row-${i}" onclick="jumpTo(${i})"><td class="phrase-cell"><i class="spk${top}${bot}" style="background:var(--c-${c.spk})"></i>${esc(c.text)}</td><td class="time-cell">${times[i].toFixed(2)}s</td></tr>`;
+        }
+        body.innerHTML = h;
+        if (active) { const row = $(`row-${currentIdx}`); if (row) row.classList.add('active-row'); }
+        renderWarn();
+    }
+    function renderWarn() { const m = warnOf[view] || ''; $('warn').textContent = m; $('warn').classList.toggle('show', !!m); }
+    $('warn').onclick = () => { delete warnOf[view]; renderWarn(); };
+
+    function playingSlot() { return active && chunks.length ? chunks[Math.min(currentIdx, chunks.length - 1)].slot : null; }
+    function renderSlots() {
+        const ps = playingSlot(), zen = $('zenBtn');
+        slotOrder.forEach(k => {
+            const b = document.querySelector(`.slot[data-k="${k}"]`), r = ranges[k];
+            zen.parentNode.insertBefore(b, zen);
+            b.classList.toggle('loaded', !!(r && r.e > r.s));
+            b.classList.toggle('viewing', view === k);
+            b.classList.toggle('playing', ps === k);
+            b.classList.toggle('ok', fx[k] === 'ok'); b.classList.toggle('old', fx[k] === 'old'); b.classList.toggle('bad', fx[k] === 'bad');
+            b.classList.toggle('busy', !!busy[k] && !ghWait[k]); b.classList.toggle('wait', !!ghWait[k] && !fx[k]);
+            b.classList.toggle('syncbad', !!psFail[k === 'I' ? 'prompt' : 'promptB']);
+            b.querySelector('.sl-t').textContent = fx[k] === 'ok' || fx[k] === 'old' ? '✓' : fx[k] === 'bad' ? '✕' : k;
+        });
+        $('gearBtn').classList.toggle('bad', !!ghKey && ghKeyBad);
+    }
+    // tone: 'ok' (green ✓), 'old' (amber ✓: copied, but not today's bulletin), 'bad' (red ✕: nothing copied)
+    function flashSlot(k, tone) { fx[k] = tone; renderSlots(); clearTimeout(flashSlot['t' + k]); flashSlot['t' + k] = setTimeout(() => { delete fx[k]; renderSlots(); }, tone === 'old' ? 2200 : 1000); }
+    function setView(k, quiet) {
+        view = k; store.set('lpd_view', view); renderList(); renderSlots();
+        const row = active && $(`row-${currentIdx}`);
+        if (row) row.scrollIntoView({ behavior: 'auto', block: 'center' }); else if (!quiet) $('dock').scrollTo({ top: 0, behavior: 'auto' });
+    }
+    // the view follows playback: when playback moves into another slot, that slot is shown (a peek at another slot lasts until then)
+    function followPlay(k) { if (k === lastPlaySlot) return; lastPlaySlot = k; if (view !== k) setView(k, true); }
+
+    document.querySelectorAll('.slot').forEach(b => {
+        const k = b.dataset.k;
+        b.onclick = (e) => { if (sdragEnded) return; setView(k); e.currentTarget.blur(); };
+        b.oncontextmenu = (e) => { e.preventDefault(); fetchCopy(k); };
+        let acc = 0;
+        b.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            acc += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+            const n = Math.trunc(acc / 100); if (!n) return; acc -= n * 100;
+            const i = slotOrder.indexOf(view);
+            setView(slotOrder[((i + n) % 3 + 3) % 3]);
+        }, { passive: false });
+    });
+
+    // --- PROGRESS ROW: one bar for the whole session, a segment per slot ---
+    let phr = null;                                                 // { at, ms } of the phrase being timed
+    const clk = { write: 0, pause: 0, mode: 'idle', since: performance.now(), chimed: false };
+    function clockTo(mode) {
+        const now = performance.now();
+        if (clk.mode === 'run') clk.write += now - clk.since;
+        if (clk.mode === 'pause') clk.pause += now - clk.since;
+        clk.mode = mode; clk.since = now;
+        if (mode === 'pause') clk.chimed = false;
+    }
+    function clockReset() { clk.write = clk.pause = 0; clk.mode = 'idle'; clk.since = performance.now(); clk.chimed = false; }
+    function credit() {                                             // seconds of break credit left
+        const now = performance.now(), d = now - clk.since;
+        const w = (clk.write + (clk.mode === 'run' ? d : 0)) / 1000, p = (clk.pause + (clk.mode === 'pause' ? d : 0)) / 1000;
+        const brk = cfg.brk * 60, chunk = brk * cfg.iv / limitMin();
+        return (brk > 0 ? Math.min(brk, Math.floor(w / (cfg.iv * 60)) * chunk) : 0) - p;
+    }
+    function spentPos() {
+        const n = chunks.length, i = Math.min(currentIdx, n);
+        return cum[i] + (phr && active && !isPaused ? Math.min(performance.now() - phr.at, phr.ms) / 1000 : 0);
+    }
+    function renderProgress() {
+        const n = chunks.length, total = cum[n] || 0, sp = stopPoint(), scale = cfg.limitOn ? sp.t : total, pos = spentPos(), done = Math.min(pos, scale);
+        let segs = '', labs = '';
+        slotOrder.forEach(k => {
+            const r = ranges[k]; if (!r || r.s === r.e) return;
+            const st = cum[r.s], len = cum[r.e] - st, vis = Math.max(0, Math.min(len, scale - st));
+            if (vis <= 0.5) return;
+            const f = Math.max(0, Math.min(1, (done - st) / vis)), cut = vis < len - 0.5;
+            segs += `<div class="pseg" style="flex:${vis} 1 0;background:${SCOL[k]}33"><div class="pfill" style="width:${f * 100}%;background:${SCOL[k]}"></div></div>`;
+            labs += `<div class="plab" style="flex:${vis} 1 0">${r.n} news · ${cut ? Math.round(vis / 60) + ' of ' + Math.round(len / 60) : Math.round(len / 60)}m</div>`;
+        });
+        if (!segs) { segs = '<div class="pseg" style="flex:1 1 0;background:#222"></div>'; labs = '<div class="plab" style="flex:1 1 0"></div>'; }
+        $('psegs').innerHTML = segs; $('plabs').innerHTML = labs;
+        const lastLab = $('plabs').lastElementChild;               // a narrow last segment: its label ends at the bar's end and runs left
+        if (lastLab && lastLab.scrollWidth > lastLab.clientWidth + 1) lastLab.classList.add('end');
+        const line = !cfg.limitOn && sp.idx < n && total > 0;     // the white line marks where a locked session would end
+        $('limLine').style.display = line ? 'block' : 'none';
+        if (line) $('limLine').style.left = `calc(${sp.t / total * 100}% - 1px)`;
+        // news chip: news number inside the playing slot
+        const ps = playingSlot(), chip = $('newsChip');
+        let nn = 0, of = 0, col = 'var(--accent)';
+        if (ps) { const r = ranges[ps]; nn = newsOf(Math.min(currentIdx, n - 1)) - r.n0 + 1; of = r.n; col = SCOL[ps]; }
+        else { const k = slotOrder.find(x => ranges[x] && ranges[x].n); if (k) { nn = 1; of = ranges[k].n; } }
+        $('newsChipTxt').textContent = nn + '/' + of; chip.style.color = col; chip.style.borderColor = col;
+        $('spentT').textContent = fmtT(pos); $('totT').textContent = fmtT(scale);
+        $('limChip').classList.toggle('locked', cfg.limitOn);
+        const cr = credit(), out = cr < -0.0005 || (isPaused && active && cr <= 0.0005);
+        $('credChip').textContent = mmss(cr); $('credChip').classList.toggle('out', out);
+        $('pauseCount').textContent = mmss(cr); $('pauseCount').classList.toggle('out', out);
+        if (out && isPaused && active && !clk.chimed) { clk.chimed = true; playChime(); }
+    }
+    $('limChip').onclick = (e) => { cfg.limitOn = !cfg.limitOn; saveCfg(); renderProgress(); e.currentTarget.blur(); };
+    setInterval(() => { if (active) renderProgress(); }, 250);
+
+    // --- PLAYBACK ---
+    let limitHit = false;
+    function clearTimers() { cancelAnimationFrame(rafId); clearTimeout(advanceTimer); clearTimeout(watchdogTimer); clearTimeout(bufTimer); phr = null; }
+    function hardReset() { synth.cancel(); clearTimers(); speakToken++; }
+    function renderPP() {
+        const b = $('ppBtn');
+        b.classList.toggle('run', active && !isPaused); b.classList.toggle('paused', active && isPaused);
+        $('stopBtn').classList.toggle('live', active);
+        document.body.classList.toggle('paused', active && isPaused);
+    }
+
+    function speak() {
+        if (currentIdx >= chunks.length) { finish(); return; }
+        if (isPaused) return;
+        const sp = stopPoint();                                 // outline ON: stop at the stop point, no sound; OFF: chime once at the white line, go on
+        if (sp.idx < chunks.length && currentIdx >= sp.idx) {
+            if (cfg.limitOn) { finish(); return; }
+            if (!limitHit) { limitHit = true; playChime(); }
+        }
+        const c = chunks[currentIdx];
+        followPlay(c.slot); renderSlots(); renderProgress();
+        document.querySelectorAll('tr').forEach(r => r.classList.remove('active-row'));
+        const row = $(`row-${currentIdx}`);
+        if (row) { row.classList.add('active-row'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+        const token = ++speakToken;
+        let started = false;
+        const u = new SpeechSynthesisUtterance(c.text);
+        u.voice = synth.getVoices().find(v => v.name === voiceFor(c.spk)) || synth.getVoices()[0];
+        u.rate = 0.95;
+        showPhrase(c.text, true); setEdge(c.spk);
+        $('countdown').textContent = times[currentIdx].toFixed(2) + 's';
+        setBar(1);
+        clearTimeout(bufTimer);                                 // amber only if the voice is slow to start
+        bufTimer = setTimeout(() => { if (!started && token === speakToken && !isPaused) setLED('buffering'); }, Math.max(0, opts.bufMs || 0));
+        clearTimeout(watchdogTimer);                            // watchdog: if speech never starts, re-ping the engine
+        watchdogTimer = setTimeout(() => {
+            if (!started && token === speakToken && !isPaused) {
+                setLED('ping');
+                synth.cancel();
+                setTimeout(() => { if (!isPaused && token === speakToken) speak(); }, 300);
+            }
+        }, Math.max(500, opts.retryMs || 2000));
+        u.onstart = () => {
+            if (token !== speakToken) return;
+            started = true;
+            clearTimeout(watchdogTimer); clearTimeout(bufTimer);
+            setLED('speaking');
+            startTimer(times[currentIdx] * 1000);
+        };
+        u.onend = () => { if (token === speakToken && !isPaused) setLED('active'); };
+        synth.speak(u);
+    }
+    // the timer is clock-based: the end time is fixed once, so late ticks cannot stretch a phrase
+    function startTimer(ms) {
+        cancelAnimationFrame(rafId); clearTimeout(advanceTimer);
+        const at = performance.now(), endAt = at + ms;
+        phr = { at, ms };
+        const frame = () => {
+            const rem = Math.max(0, endAt - performance.now());
+            $('countdown').textContent = (rem / 1000).toFixed(2) + 's';
+            setBar(ms > 0 ? rem / ms : 0);
+            if (rem > 0) rafId = requestAnimationFrame(frame);
+        };
+        frame();
+        advanceTimer = setTimeout(() => {
+            cancelAnimationFrame(rafId); phr = null;
+            $('countdown').textContent = '0.00s';
+            setBar(0);
+            currentIdx++;
+            speak();
+        }, ms);
+    }
+    function finish() {
+        clearTimers(); active = false; isPaused = false; clockTo('idle');
+        setEngineState(false);
+        showPhrase('FINISHED', false); setEdge(null);
+        $('countdown').textContent = '0.00s';
+        setLED('off');
+        renderPP(); renderSlots(); renderProgress();
+    }
+    function newSession() { clockReset(); limitHit = false; lastPlaySlot = null; }
+    function beginPlay() {
+        isPaused = false; active = true; clockTo('run');
+        renderPP();
+        setEngineState(true);
+        speak();
+    }
+    window.jumpTo = (idx) => {
+        if (idx < 0 || idx >= chunks.length) return;
+        if (vk && $('micPop').classList.contains('open')) { pickPhrase(idx); return; }
+        const fresh = !active;
+        hardReset(); currentIdx = idx; if (fresh) newSession(); beginPlay();
+    };
+    function startSession() {
+        if (!chunks.length) return;
+        hardReset(); currentIdx = 0; newSession(); beginPlay();
+    }
+    function stopSession() {
+        hardReset(); active = false; isPaused = false; currentIdx = 0; clockReset(); lastPlaySlot = null;
+        showPhrase('READY', false); setEdge(null);
+        $('countdown').textContent = '0.00s';
+        document.querySelectorAll('tr').forEach(r => r.classList.remove('active-row'));
+        setLED('off');
+        $('dock').scrollTo({ top: 0 });
+        setEngineState(false);
+        renderPP(); renderSlots(); renderProgress();
+    }
+    function togglePause() {
+        if (!active) return;
+        if (!isPaused) {
+            isPaused = true; hardReset(); clockTo('pause');
+            const c = chunks[currentIdx];
+            if (c) $('countdown').textContent = times[currentIdx].toFixed(2) + 's';
+            setBar(1);
+            setLED('active');
+            setEngineState(false);
+            renderPP(); renderProgress();
+        } else {
+            isPaused = false; clockTo('run');
+            renderPP();
+            setEngineState(true);
+            speak();
+        }
+    }
+    const playPause = () => { if (active) togglePause(); else startSession(); };
+    $('ppBtn').onclick = (e) => { playPause(); e.currentTarget.blur(); };
+    $('stopBtn').onclick = (e) => { if (active) stopSession(); e.currentTarget.blur(); };
+
+    // --- WPM READOUT: gross; click shows active too; mouse wheel ±0.5 (20–27), locked while dictation runs ---
+    // benchmarks in real words (about 5.5 letters each): 22.2 gross = a 4,000-word paper in 180 min; 25 = serious aspirants (4,500 words)
+    const WPM_LO = 20, WPM_HI = 27, NEED = 22.2, GOOD = 25;
+    function renderStanding() {
+        const k = 5.5 / cfg.effort, cl = v => Math.min(WPM_HI, Math.max(WPM_LO, v)), need = cl(NEED * k), good = cl(GOOD * k);
+        const z = $('wpmZones').children;
+        z[0].style.flex = `${need - WPM_LO} 1 0`; z[1].style.flex = `${good - need} 1 0`; z[2].style.flex = `${WPM_HI - good} 1 0`;
+        $('wpmTick').style.left = ((cfg.gross - WPM_LO) / (WPM_HI - WPM_LO) * 100) + '%';
+    }
+    function renderWPM() {
+        renderStanding();
+        $('wpmGross').textContent = cfg.gross.toFixed(1);
+        $('wpmActive').textContent = '/ ' + activeWPM().toFixed(1);
+        $('wpmBox').classList.toggle('both', cfg.showActive);
+        $('wpmLab').textContent = cfg.showActive ? 'GROSS / ACTIVE' : 'GROSS WPM';
+    }
+    let wpmFlashT = 0;
+    function flashWPM() { const b = $('wpmBox'); b.classList.add('flash'); clearTimeout(wpmFlashT); wpmFlashT = setTimeout(() => b.classList.remove('flash'), 350); }
+    $('wpmBox').onclick = (e) => { cfg.showActive = !cfg.showActive; saveCfg(); renderWPM(); e.currentTarget.blur(); };
+    (function () {
+        let acc = 0;
+        $('wpmBox').addEventListener('wheel', (e) => {
+            e.preventDefault();
+            acc -= e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+            const n = Math.trunc(acc / 100); if (!n) return; acc -= n * 100;          // one mouse-wheel notch = one step
+            if (active && !isPaused) { flashWPM(); return; }
+            const g = Math.min(27, Math.max(20, cfg.gross + n * 0.5));
+            if (g === cfg.gross) { flashWPM(); return; }
+            cfg.gross = g; saveCfg(); onSpeedChange();
+        }, { passive: false });
+    })();
+    function onSpeedChange() { recalc(); renderWPM(); renderList(); renderProgress(); renderSettings(); }
+
+    // --- PASTE (Ctrl+V into the slot in view), UNDO (Ctrl+Z), PASTE CHECK ---
+    let pasteUndo = false;
+    function rebuild() { buildChunks(); renderList(); renderSlots(); renderProgress(); }
+    const bigrams = text => {
+        const w = text.toLowerCase().match(/[a-z0-9]+/g) || [], m = new Map();
+        for (let i = 0; i + 1 < w.length; i++) { const b = w[i] + ' ' + w[i + 1]; m.set(b, (m.get(b) || 0) + 1); }
+        return { m, n: Math.max(0, w.length - 1) };
+    };
+    function srcBody(t) {                                        // the source without headlines, unit numbers and News N: lines
+        const i = t.indexOf('SCRIPT:\n'); if (i >= 0) t = t.slice(i + 8);
+        return t.split('\n').filter(l => !/^(\[\d+\]|News \d+:)/.test(l.trim())).join('\n');
+    }
+    const pasteBody = t => t.split(/\r?\n/).map(l => l.replace(/\[\[\s*(STUDIO|MALE|FEMALE)\s*\]\]/gi, '').trim()).filter(l => !/^News \d+:/i.test(l)).join('\n');
+    function coverage(src, paste) {
+        const s = bigrams(srcBody(src)); if (!s.n) return null;
+        let hit = 0; s.m.forEach((c, b) => { hit += Math.min(c, paste.get(b) || 0); });
+        return hit / s.n;
+    }
+    function pasteCheck(k, txt) {
+        const p = bigrams(pasteBody(txt)).m, cov = {};
+        SLOTS.forEach(x => { if (slotSrc[x] && slotSrc[x].text) { const c = coverage(slotSrc[x].text, p); if (c != null) cov[x] = c; } });
+        const best = Object.keys(cov).sort((a, b) => cov[b] - cov[a])[0];
+        if (best && best !== k && cov[best] >= 0.5 && (cov[k] == null || cov[best] > cov[k] + 0.2)) return 'This paste looks like ' + SNAME[best];
+        if (cov[k] != null && cov[k] < 0.99) return 'Paste covers ' + Math.floor(cov[k] * 100) + '% of the ' + SNAME[k] + ' source: some text is missing';
+        return '';
+    }
+    document.addEventListener('paste', (e) => {
+        const t = e.target;
+        if (t && t.closest && (t.closest('.pop') || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+        const txt = (e.clipboardData || window.clipboardData).getData('text'); if (!txt || !txt.trim()) return;
+        e.preventDefault();
+        const k = view;
+        if (active) { flashSlot(k, 'bad'); return; }               // no paste during a session
+        const old = slotText[k];
+        if (old) store.set('lpd_trash', { k, text: old });
+        pasteUndo = !!old;
+        slotText[k] = txt; saveSlots(); rebuild();
+        const w = pasteCheck(k, txt);
+        if (w) warnOf[k] = w; else { delete warnOf[k]; flashSlot(k, 'ok'); }
+        renderWarn();
+        const d = $('dock'); d.classList.remove('flash'); void d.offsetWidth; d.classList.add('flash');
+    });
+    function restoreTrash() {
+        const tr = store.get('lpd_trash', null);
+        if (!tr || !SLOTS.includes(tr.k) || active || !(pasteUndo || !slotText[tr.k])) return false;
+        slotText[tr.k] = tr.text || ''; localStorage.removeItem('lpd_trash'); saveSlots();
+        delete warnOf[tr.k]; pasteUndo = false; rebuild();
+        return true;
+    }
+
+    // --- FETCH + COPY (right click on a slot, or Ctrl+C): latest source, fresh, with its prompt ---
+    const istDay = (d = 0) => new Date(Date.now() + d * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    async function fetchJSON(url, ms = 30000) {
+        const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
+        try { const r = await fetch(url, { credentials: 'omit', signal: ac.signal, cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+        finally { clearTimeout(t); }
+    }
+    async function fetchText(url, ms = 15000) {
+        const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
+        try { const r = await fetch(url, { credentials: 'omit', signal: ac.signal, cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.text(); }
+        finally { clearTimeout(t); }
+    }
+    function htmlToText(html) {
+        const doc = new DOMParser().parseFromString(html || '', 'text/html');
+        doc.querySelectorAll('br').forEach(b => b.replaceWith('\n'));
+        doc.querySelectorAll('p,div,li,h1,h2,h3,h4,h5,h6,tr').forEach(n => n.append('\n'));
+        return (doc.body.textContent || '').replace(/ /g, ' ').split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n\n');
+    }
+    const norm = s => s.replace(/[ ​]/g, ' ').replace(/\s+/g, ' ').trim();
+    const isMarker = t => /^[<>\s]+$/.test(t) && t.includes('<') && t.includes('>');
+    const END_LINE = /TODAY.?S NEWSPAPER|HEADLINES ONCE AGAIN/i;                 // the newspaper review or the headlines repeat ends the script
+    const shortLine = t => t.split(/\s+/).length <= 12;
+    function collectBlocks(root) {
+        const out = [];
+        const BLOCK = 'p,ol,ul,li,h1,h2,h3,h4,h5,h6,div,table,section,article';
+        (function walk(node) {
+            node.childNodes.forEach(ch => {
+                if (ch.nodeType === 3) { const t = norm(ch.textContent); if (t) out.push({ t }); return; }
+                if (ch.nodeType !== 1) return;
+                const tag = ch.tagName;
+                if (tag === 'OL' || tag === 'UL') {
+                    const items = [...ch.querySelectorAll(':scope > li')].map(li => norm(li.textContent)).filter(Boolean);
+                    if (items.length) out.push({ list: items });
+                    return;
+                }
+                if (/^(P|H[1-6]|LI|TR)$/.test(tag)) { const t = norm(ch.textContent); if (t) out.push({ t }); return; }
+                if (ch.querySelector(BLOCK)) walk(ch);
+                else { const t = norm(ch.textContent); if (t) out.push({ t }); }
+            });
+        })(root);
+        return out;
+    }
+    // AIR's layout varies from day to day, so the page's lists mark the script first and the wording backs them up:
+    // headlines = every list before the first story; the script ends at the next list or at a short "today's newspapers" /
+    // "headlines once again" line; units split at <><><> when there are at least 3 of them, otherwise one unit per paragraph
+    function parseUnits(blocks) {
+        const hs = blocks.findIndex(b => b.t && /^THE HEADLINES/i.test(b.t) && !/ONCE AGAIN/i.test(b.t));
+        if (hs > 0) blocks = blocks.slice(hs);
+        let i = 0; const headlines = [];
+        if (blocks[0] && blocks[0].t && /^THE HEADLINES/i.test(blocks[0].t)) i = 1;
+        while (i < blocks.length && (blocks[i].list || isMarker(blocks[i].t || ''))) { if (blocks[i].list) headlines.push(...blocks[i].list); i++; }
+        if (!headlines.length) {                                  // no lists: headlines are the lines up to the first separator
+            const fm = blocks.findIndex((b, k) => k >= i && b.t && isMarker(b.t));
+            if (fm > i && fm - i <= 15) { blocks.slice(i, fm).forEach(b => { if (b.t) headlines.push(b.t.replace(/^\d+[.)]\s*/, '')); }); i = fm + 1; }
+        }
+        let end = blocks.length;
+        for (let k = i; k < blocks.length; k++) {
+            const b = blocks[k];
+            if (b.list || (b.t && shortLine(b.t) && END_LINE.test(b.t))) { end = k; break; }
+        }
+        // drop separators and a short all-capitals heading line sitting right before the end
+        while (end > i && blocks[end - 1].t && (isMarker(blocks[end - 1].t) || (shortLine(blocks[end - 1].t) && /[A-Z]/.test(blocks[end - 1].t) && blocks[end - 1].t === blocks[end - 1].t.toUpperCase()))) end--;
+        const body = blocks.slice(i, end).filter(b => b.t);
+        let units = [];
+        if (body.filter(b => isMarker(b.t)).length >= 3) {
+            let cur = [];
+            body.forEach(b => { if (isMarker(b.t)) { if (cur.length) units.push(cur); cur = []; } else cur.push(b.t); });
+            if (cur.length) units.push(cur);
+        } else units = body.filter(b => !isMarker(b.t)).map(b => [b.t]);
+        return { headlines, units };
+    }
+    function htmlToBlocks(html) {
+        const doc = new DOMParser().parseFromString(html || '', 'text/html');
+        doc.querySelectorAll('script,style,noscript').forEach(n => n.remove());
+        doc.querySelectorAll('br').forEach(b => b.replaceWith(' '));
+        return collectBlocks(doc.body);
+    }
+    function bulletinText(blocks) {
+        const { headlines, units } = parseUnits(blocks);
+        if (!units.length) return '';
+        const head = headlines.length ? `HEADLINES (a hint only; there may be more or fewer news than headlines):\n${headlines.map((h, i) => `${i + 1}. ${h}`).join('\n')}\n\n` : '';
+        return head + 'SCRIPT:\n' + units.map((u, i) => `[${i + 1}]\n${u.join('\n')}`).join('\n\n');
+    }
+    const newsText = items => items.map((it, k) => `News ${k + 1}: ${(it.head || '').trim()}\n${it.paras.join('\n')}`).join('\n\n');
+    function dataBase() {
+        let r = (opts.repo || DEFAULT_REPO).trim();
+        if (!r) return '';
+        r = r.replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
+        if (/^https?:\/\//i.test(r)) return r + '/';
+        return `https://raw.githubusercontent.com/${r}/main/data/`;
+    }
+    // Morning, Evening: the latest bulletin in the repo's data folder; International: yesterday's full IST day from AIR's open feed
+    async function fetchSource(k) {
+        if (k === 'I') {
+            const arr = await fetchJSON(`https://newsonair.gov.in/wp-json/wp/v2/posts?categories=33&per_page=100&orderby=date&order=asc&after=${istDay(-1)}T00:00:00&before=${istDay(0)}T00:00:00&_fields=date,title,content`);
+            const items = arr.map(p => ({ head: htmlToText(p.title && p.title.rendered).replace(/\s+/g, ' '), paras: htmlToText(p.content && p.content.rendered).split('\n\n').filter(Boolean) })).filter(i => i.paras.length);
+            if (!items.length) throw new Error('NODATA');
+            return newsText(items);
+        }
+        let it = await latestItem(k);
+        if (!isFresh(k, it) && ghKey && ghRepoOk()) {
+            ghWait[k] = true; renderSlots();
+            try { if ((await ghFetchRun()) === 'ok') it = await latestItem(k); } finally { delete ghWait[k]; renderSlots(); }
+        }
+        if (!it) throw new Error('NODATA');
+        const text = bulletinText(htmlToBlocks(it.html)); if (!text) throw new Error('NODATA');
+        return { text, fresh: isFresh(k, it) };
+    }
+
+    // --- FRESH BULLETINS: the GitHub key starts the repo's fetch when the stored bulletin is not the latest AIR could have posted ---
+    const KIND = { M: 'morning-news', E: 'evening-news' }, PUB_MIN = { M: 8 * 60 + 15, E: 21 * 60 };   // AIR posts at 8:15 and 21:00 IST
+    const bulItem = {};                                                                                  // k -> newest stored item
+    function istMinutes() { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()); const g = t => +p.find(x => x.type === t).value; return g('hour') * 60 + g('minute'); }
+    const expectedDay = k => istMinutes() >= PUB_MIN[k] ? istDay(0) : istDay(-1);
+    const isFresh = (k, it) => !!it && String(it.published || '').slice(0, 10) >= expectedDay(k);
+    const ghRepoOk = () => /^[\w.-]+\/[\w.-]+$/.test(repoSlug());
+    const ghHead = () => ({ Authorization: 'Bearer ' + ghKey, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' });
+    async function ghApi(path, init = {}, ms = 20000) {
+        const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
+        try { return await fetch(`https://api.github.com/repos/${repoSlug()}${path}`, Object.assign({ cache: 'no-store', signal: ac.signal }, init, { headers: Object.assign(ghHead(), init.headers || {}) })); }
+        finally { clearTimeout(t); }
+    }
+    // newest stored item: read through the GitHub API when a working key is saved (no cache delay), else the raw file
+    async function latestItem(k) {
+        if (isFresh(k, bulItem[k])) return bulItem[k];
+        let d = null;
+        if (ghKey && !ghKeyBad && ghRepoOk()) {
+            try { const r = await ghApi(`/contents/data/${KIND[k]}.json?ref=main`, { headers: { Accept: 'application/vnd.github.raw+json' } }); if (r.ok) d = await r.json(); else if (r.status === 401) setKeyBad(true); } catch (_) {}
+        }
+        if (!d) { const base = dataBase(); if (!base) throw new Error('NOREPO'); d = await fetchJSON(`${base}${KIND[k]}.json?t=${Date.now()}`); }
+        const it = (d.items || [])[0]; if (it) bulItem[k] = it;
+        return it;
+    }
+    function setKeyBad(v) { if (ghKeyBad === v) return; ghKeyBad = v; renderKeyRow(); renderSlots(); }
+    // one run fetches both bulletins; a second caller waits for the run already going. Result: 'ok', 'refused' (key) or 'error'
+    function ghFetchRun() {
+        if (ghRun) return ghRun;
+        ghRun = (async () => {
+            const wf = '/actions/workflows/fetch-bulletins.yml', list = async () => { const r = await ghApi(`${wf}/runs?event=workflow_dispatch&per_page=5`); if (r.status === 401 || r.status === 403 || r.status === 404) throw new Error('REFUSED'); if (!r.ok) throw new Error('HTTP'); return (await r.json()).workflow_runs || []; };
+            try {
+                const before = Math.max(0, ...(await list()).map(x => x.id));
+                const d = await ghApi(`${wf}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
+                if (d.status === 401 || d.status === 403 || d.status === 404) throw new Error('REFUSED');
+                if (!d.ok) throw new Error('HTTP');
+                setKeyBad(false);
+                const end = Date.now() + 150000;
+                while (Date.now() < end) {
+                    await new Promise(r => setTimeout(r, 3000));
+                    const run = (await list()).find(x => x.id > before);
+                    if (run && run.status === 'completed') { Object.keys(bulItem).forEach(x => delete bulItem[x]); return run.conclusion === 'success' ? 'ok' : 'error'; }
+                }
+                return 'error';
+            } catch (e) { if (e.message === 'REFUSED') { setKeyBad(true); return 'refused'; } return 'error'; }
+        })().finally(() => { ghRun = null; });
+        return ghRun;
+    }
+    // on load: if M or E is old and a key is saved, fetch silently
+    async function bgFresh() {
+        if (!ghKey || !ghRepoOk()) return;
+        try { const its = await Promise.all(['M', 'E'].map(latestItem)); if (its.some((it, i) => !isFresh('ME'[i], it))) await ghFetchRun(); } catch (_) {}
+    }
+    function renderKeyRow() {
+        const b = $('ghKeyBox'); if (!b) return;
+        b.classList.toggle('has', !!ghKey); b.classList.toggle('bad', ghKeyBad);
+        $('ghKeyLed').className = !ghKey ? '' : ghKeyBad ? 'bad' : 'good';
+    }
+    $('ghKeyBox').onclick = async (e) => {
+        e.currentTarget.blur();
+        let t = ''; try { t = ((await navigator.clipboard.readText()) || '').trim(); } catch (_) {}
+        if (!/^(github_pat_|ghp_)[\w]{20,}$/.test(t)) { ghKeyBad = true; renderKeyRow(); setTimeout(() => { ghKeyBad = false; renderKeyRow(); }, 900); return; }
+        ghKey = t; store.set('lpd_ghkey', ghKey); ghKeyBad = false; Object.keys(bulItem).forEach(x => delete bulItem[x]); renderKeyRow(); renderSlots();
+        try { const r = await ghApi('/actions/workflows/fetch-bulletins.yml'); setKeyBad(!r.ok); } catch (_) {}
+    };
+    $('ghKeyBox').oncontextmenu = (e) => { e.preventDefault(); ghKey = ''; store.set('lpd_ghkey', ''); setKeyBad(false); renderKeyRow(); renderSlots(); };
+    async function copyText(txt) {
+        try { await navigator.clipboard.writeText(txt); return true; }
+        catch (e) {
+            const ta = document.createElement('textarea');
+            ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+            ta.remove(); return ok;
+        }
+    }
+    async function fetchCopy(k) {
+        if (busy[k]) return;
+        busy[k] = true; renderSlots();
+        const recent = slotSrc[k] && slotSrc[k].fresh !== false && Date.now() - slotSrc[k].t < 60000;      // a second click right after a slow fetch copies at once
+        let fresh = recent ? true : null;
+        const textP = (async () => {
+            if (!recent) {
+                const [src] = await Promise.all([fetchSource(k), syncPrompts(true)]);
+                const o = typeof src === 'string' ? { text: src, fresh: true } : src; fresh = o.fresh;
+                slotSrc[k] = { text: o.text, t: Date.now(), fresh: o.fresh }; store.set('lpd_src', slotSrc);
+            }
+            const p = ((k === 'I' ? opts.prompt : opts.promptB) || '').trim();
+            return (p ? p + '\n\n' : '') + slotSrc[k].text;
+        })();
+        let ok = false;
+        try {
+            if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+                // the clipboard write starts during the click; the text arrives when the fetch is done
+                await navigator.clipboard.write([new ClipboardItem({ 'text/plain': textP.then(t => new Blob([t], { type: 'text/plain' })) })]);
+                ok = true;
+            } else ok = await copyText(await textP);
+        } catch (e) {
+            try { ok = await copyText(await textP); } catch (_) { ok = false; }
+        }
+        busy[k] = false; flashSlot(k, !ok ? 'bad' : fresh === false ? 'old' : 'ok');
+    }
+
+    // --- KEYBOARD SHORTCUTS (editable) ---
+    const DEFAULT_KEYS = { pause: 'Space', stop: 'Escape', prev: 'ArrowLeft', repeat: 'KeyR', next: 'ArrowRight', prevNews: 'ArrowUp', nextNews: 'ArrowDown' };
+    const KEY_ROW = ['pause', 'stop', 'prev', 'repeat', 'next', 'prevNews', 'nextNews'];   // Space Esc ← R → ↑ ↓
+    const KEY_ICON = { pause: 'kplay', stop: 'kstop', prev: 'left', repeat: 'repeat', next: 'right', prevNews: 'skipb', nextNews: 'skipf' };
+    const KEY_GROUPS = [['Playback', ['pause', 'stop']], ['Phrase', ['prev', 'repeat', 'next']], ['News', ['prevNews', 'nextNews']]];
+    const savedKeys = store.get('lpd_keys', {});
+    let keys = {}; Object.keys(DEFAULT_KEYS).forEach(a => keys[a] = savedKeys[a] || DEFAULT_KEYS[a]);
+    let captureAction = null;
+    function keyLabel(code) {
+        const m = { Space: 'Space', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Escape: 'Esc', Enter: 'Enter' };
+        if (m[code]) return m[code];
+        return code.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num ');
+    }
+    let renderingKeys = false;
+    function renderKeys() {
+        renderingKeys = true;
+        const chip = a => `<button class="key" data-a="${a}"><svg class="ic"><use href="#i-${KEY_ICON[a]}"/></svg><span>${esc(keyLabel(keys[a]))}</span></button>`;
+        $('keyRow').innerHTML = KEY_GROUPS.map(([g, as]) => `<div class="kg" style="flex:${as.length} 1 0"><b>${g}</b><div>${as.map(chip).join('')}</div></div>`).join('')
+            + '<div class="kg" style="flex:1 1 0"><div><button class="key rst" aria-label="Reset keys"><svg class="ic"><use href="#i-reset"/></svg></button></div></div>';
+        renderingKeys = false;
+    }
+    $('keyRow').onclick = (e) => {
+        if (e.target.closest('.rst')) { keys = Object.assign({}, DEFAULT_KEYS); store.set('lpd_keys', keys); captureAction = null; renderKeys(); return; }
+        const b = e.target.closest('.key'); if (!b) return;
+        const a = b.dataset.a;
+        captureAction = a;
+        renderKeys();
+        const nb = document.querySelector(`.key[data-a="${a}"]`);
+        nb.classList.add('cap'); nb.querySelector('span').textContent = '…'; nb.focus();
+    };
+    $('keyRow').addEventListener('focusout', () => { if (captureAction && !renderingKeys) { captureAction = null; renderKeys(); } });
+    function runAction(a) {
+        switch (a) {
+            case 'pause': playPause(); break;
+            case 'repeat': if (active) jumpTo(currentIdx); break;
+            case 'prev': if (active) jumpTo(Math.max(0, currentIdx - 1)); break;
+            case 'next': if (active && currentIdx < chunks.length - 1) jumpTo(currentIdx + 1); break;
+            case 'nextNews': if (active && newsStarts.length > 1) { const k = newsOf(currentIdx); if (k < newsStarts.length - 1) jumpTo(newsStarts[k + 1]); } break;
+            case 'prevNews': if (active && newsStarts.length > 1) { const k = newsOf(currentIdx); jumpTo(currentIdx > newsStarts[k] ? newsStarts[k] : newsStarts[Math.max(0, k - 1)]); } break;
+            case 'stop': if (active) stopSession(); break;
+        }
+    }
+    const inField = t => t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
+    document.addEventListener('keydown', (e) => {
+        if (captureAction) {
+            e.preventDefault(); e.stopPropagation();
+            if (/^(Shift|Control|Alt|Meta)/.test(e.code)) return;
+            const a = captureAction;
+            const clash = Object.keys(keys).find(k => k !== a && keys[k] === e.code);
+            captureAction = null;
+            if (clash) {
+                renderKeys();
+                const nb = document.querySelector(`.key[data-a="${a}"]`);
+                nb.classList.add('bad'); setTimeout(() => nb.classList.remove('bad'), 700);
+            } else { keys[a] = e.code; store.set('lpd_keys', keys); renderKeys(); }
+            return;
+        }
+        if (e.code === 'Escape' && document.querySelector('.pop.open')) {
+            e.preventDefault(); closePops();
+            if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+            return;
+        }
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.code === 'KeyC') {
+            // Ctrl+C with nothing selected and no text box in use: fetch the slot in view and copy it with its prompt
+            if (!String(window.getSelection() || '') && !inField(e.target) && !(e.target.closest && e.target.closest('.pop'))) { e.preventDefault(); fetchCopy(view); }
+            return;
+        }
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.code === 'KeyZ') {
+            if (!inField(document.activeElement) && restoreTrash()) e.preventDefault();
+            return;
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const t = e.target;
+        if (t && t.closest && t.closest('.pop')) return;
+        if (inField(t)) { if (e.code === 'Escape') t.blur(); return; }
+        const act = Object.keys(keys).find(k => keys[k] === e.code);
+        if (!act) return;
+        e.preventDefault();
+        if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+        if (e.repeat) return;
+        runAction(act);
+    });
+
+    // --- OPTIONS: fixed (no running time, grey bar, speaker lines shown); Zen hides the list; amber delay ---
+    let opts = Object.assign({ hideTime: true, hideList: false, bar: true, prompt: '', promptB: '', repo: '', bufMs: 500, barColor: 'grey', hideSpk: false }, store.get('lpd_opts', {}));
+    Object.assign(opts, { hideTime: true, bar: true, barColor: 'grey', hideSpk: false });
+    function applyOpts() {
+        document.body.classList.toggle('hide-time', opts.hideTime);
+        document.body.classList.toggle('hide-list', opts.hideList);
+        document.body.classList.toggle('no-bar', !opts.bar);
+        document.body.classList.toggle('no-spk', opts.hideSpk);
+        $('zenBtn').classList.toggle('on', opts.hideList);
+        store.set('lpd_opts', opts);
+    }
+    $('zenBtn').onclick = (e) => { opts.hideList = !opts.hideList; applyOpts(); e.currentTarget.blur(); };
+    // one mouse-wheel notch = one step (wheel up = more)
+    function wheelSteps(el, fn) {
+        let acc = 0;
+        el.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            acc -= e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+            const n = Math.trunc(acc / 100); if (!n) return; acc -= n * 100;
+            fn(n);
+        }, { passive: false });
+    }
+    if (!(opts.retryMs >= 1000)) opts.retryMs = 2000;
+    function renderDelays() {
+        $('bufVal').textContent = opts.bufMs; $('retryVal').textContent = (opts.retryMs / 1000).toFixed(2).replace(/0$/, '');
+        $('lgAmber').textContent = opts.bufMs + ' ms'; $('lgRetry').textContent = (opts.retryMs / 1000) + ' s';
+        store.set('lpd_opts', opts);
+    }
+    // amber stays at least 0.25 s below red
+    wheelSteps($('bufBox'), n => { opts.bufMs = Math.min(opts.retryMs - 250, Math.max(0, opts.bufMs + n * 50)); renderDelays(); });
+    wheelSteps($('retryBox'), n => { opts.retryMs = Math.min(5000, Math.max(Math.max(1000, opts.bufMs + 250), opts.retryMs + n * 250)); renderDelays(); });
+    function iconFlash(btn, ok) {
+        const use = btn.querySelector('use');
+        use.setAttribute('href', ok ? '#i-check' : '#i-x');
+        clearTimeout(btn._t); btn._t = setTimeout(() => use.setAttribute('href', '#i-copy'), 1000);
+    }
+    function copyPromptBtn(btnId, get) { $(btnId).onclick = async (e) => { const b = e.currentTarget; b.blur(); const t = get(); if (!t.trim()) { iconFlash(b, false); return; } iconFlash(b, await copyText(t)); }; }
+    copyPromptBtn('copyPrompt', () => opts.prompt); copyPromptBtn('copyPromptB', () => opts.promptB);
+
+    // prompts: read-only from the repo (config/prompt-categories.txt, config/prompt-bulletins.txt); GitHub is the master copy
+    const PSYNC = [['prompt', 'prompt-categories.txt'], ['promptB', 'prompt-bulletins.txt']];
+    const psFail = { prompt: false, promptB: false };
+    let psyncAt = 0;
+    const normP = t => (t || '').replace(/\r\n/g, '\n').replace(/\s+$/, '');
+    function repoSlug() { return (opts.repo || DEFAULT_REPO).trim().replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, ''); }
+    function configBase() { const b = dataBase(); if (!b) return ''; return b.endsWith('/data/') ? b.slice(0, -5) + 'config/' : b; }
+    async function syncPrompts(manual) {
+        const base = configBase();
+        if (!base) { psFail.prompt = psFail.promptB = true; renderSlots(); return; }
+        if (!manual && Date.now() - psyncAt < 60000) return;
+        psyncAt = Date.now();
+        await Promise.all(PSYNC.map(async ([o, file]) => {
+            try { opts[o] = normP(await fetchText(`${base}${file}?t=${Date.now()}`)); psFail[o] = false; }
+            catch (e) { psFail[o] = true; }                       // keep the copy already on this device
+        }));
+        store.set('lpd_opts', opts);
+        renderSlots();
+    }
+    $('promptsLink').href = `https://github.com/${repoSlug()}/tree/main/config`;
+
+    // --- SETTINGS: effort, pause (reading + break = total), break unlock, at limit + chime, volume ---
+    function renderSettings() {
+        document.querySelectorAll('#gearPop .ef').forEach(b => b.classList.toggle('on', +b.dataset.v === cfg.effort));
+        $('readVal').textContent = cfg.read; $('brkVal').textContent = cfg.brk; $('pauseTxt').textContent = pauseTot();
+        document.querySelectorAll('#gearPop .iv').forEach(b => { b.classList.toggle('on', +b.dataset.v === cfg.iv); b.querySelector('i').textContent = mmss(cfg.brk * 60 * +b.dataset.v / limitMin()); });
+        document.querySelectorAll('#gearPop .ch').forEach(b => b.classList.toggle('on', b.dataset.c === cfg.chime));
+        $('volTxt').textContent = cfg.vol;
+    }
+    const setCfg = (o, speed) => { Object.assign(cfg, o); saveCfg(); if (speed) onSpeedChange(); else { renderSettings(); renderProgress(); } };
+    const EFFORTS = [5, 5.25, 5.5, 5.75, 6], UNLOCKS = [10, 15, 20, 25, 30];
+    if (!EFFORTS.includes(cfg.effort)) cfg.effort = cfg.effort > 6 ? 6 : 5.5;
+    if (!UNLOCKS.includes(cfg.iv)) cfg.iv = UNLOCKS.reduce((a, b) => Math.abs(b - cfg.iv) < Math.abs(a - cfg.iv) ? b : a);
+    const stepIn = (list, cur, n) => list[Math.min(list.length - 1, Math.max(0, list.indexOf(cur) + n))];
+    document.querySelectorAll('#gearPop .ef').forEach(b => b.onclick = () => { setCfg({ effort: +b.dataset.v }, true); b.blur(); });
+    wheelSteps($('effRow'), n => setCfg({ effort: stepIn(EFFORTS, cfg.effort, n) }, true));
+    wheelSteps($('ivRow'), n => setCfg({ iv: stepIn(UNLOCKS, cfg.iv, n) }));
+    // the total stays put while the split moves: more break = less reading, and the other way round; the total changes only on its own box
+    const tot = () => cfg.read + cfg.brk;
+    wheelSteps($('brkBox'), n => { const b = Math.min(tot(), Math.max(0, cfg.brk + n * 5)); setCfg({ brk: b, read: tot() - b }, true); });
+    wheelSteps($('readBox'), n => { const r = Math.min(tot(), Math.max(0, cfg.read + n * 5)); setCfg({ read: r, brk: tot() - r }, true); });
+    wheelSteps($('totBox'), n => { const t = Math.min(60, Math.max(0, tot() + n * 5)), b = Math.min(cfg.brk, t); setCfg({ brk: b, read: t - b }, true); });
+    document.querySelectorAll('#gearPop .iv').forEach(b => b.onclick = () => { setCfg({ iv: +b.dataset.v }); b.blur(); });
+    document.querySelectorAll('#gearPop .ch').forEach(b => b.onclick = () => { setCfg({ chime: b.dataset.c }); playChime(); b.blur(); });
+    wheelSteps($('volBox'), n => { setCfg({ vol: Math.min(100, Math.max(0, cfg.vol + n * 10)) }); playChime(); });
+
+    // --- M, E, I: hold Ctrl and drag a slot button to change the play order (not during a session) ---
+    let sdrag = null, sdragEnded = false;
+    document.querySelectorAll('.slot').forEach(b => b.addEventListener('pointerdown', (e) => {
+        if (!e.ctrlKey || e.button !== 0 || active) return;
+        e.preventDefault(); sdrag = { k: b.dataset.k, moved: false }; b.classList.add('drag');
+    }));
+    document.addEventListener('pointermove', (e) => {
+        if (!sdrag) return;
+        const el = document.elementFromPoint(e.clientX, e.clientY), t = el && el.closest && el.closest('.slot');
+        if (!t || t.dataset.k === sdrag.k) return;
+        const o = slotOrder.filter(x => x !== sdrag.k); o.splice(slotOrder.indexOf(t.dataset.k), 0, sdrag.k);
+        slotOrder = o; sdrag.moved = true; renderSlots();
+    });
+    document.addEventListener('pointerup', () => {
+        if (!sdrag) return;
+        const { k, moved } = sdrag; sdrag = null;
+        document.querySelector(`.slot[data-k="${k}"]`).classList.remove('drag');
+        if (moved) { store.set('lpd_slotorder', slotOrder); rebuild(); sdragEnded = true; setTimeout(() => { sdragEnded = false; }, 0); }
+    });
+
+    // --- POPUPS: mic (voices) and gear (settings); they open upward when the button row is in the lower half ---
+    function closePops() {
+        document.querySelectorAll('.pop').forEach(p => p.classList.remove('open'));
+        $('gearBtn').classList.remove('on'); $('micBtn').classList.remove('on');
+        vk = null; renderVoiceCard(); renderVoicePop();
+    }
+    function setUp() { const bt = document.querySelector('.btns'), r = bt.getBoundingClientRect(); bt.classList.toggle('up', r.top + r.height / 2 > innerHeight / 2); }
+    function fitPop() {
+        const p = document.querySelector('.pop.open'); if (!p) return;
+        const bt = document.querySelector('.btns'), up = bt.classList.contains('up'), r = bt.getBoundingClientRect();
+        p.style.maxHeight = Math.max(160, up ? r.top - 18 : innerHeight - r.bottom - 18) + 'px';
+    }
+    window.addEventListener('resize', () => { setUp(); fitPop(); });
+    function togglePop(popId, btnId) {
+        const open = $(popId).classList.contains('open');
+        closePops();
+        if (!open) { setUp(); $(popId).classList.add('open'); $(btnId).classList.add('on'); fitPop(); }
+        return !open;
+    }
+    $('gearBtn').onclick = (e) => { if (togglePop('gearPop', 'gearBtn')) { renderSettings(); syncPrompts(false); } e.currentTarget.blur(); };
+    $('micBtn').onclick = (e) => { togglePop('micPop', 'micBtn'); renderVoiceCard(); e.currentTarget.blur(); };
+    // while a popup is open, a click outside it only closes it; nothing under the click runs
+    // (with a speaker open in the mic popup, the phrase list still works)
+    const outside = (e) => {
+        if (!document.querySelector('.pop.open')) return false;
+        const path = e.composedPath();
+        if (path.some(n => n.classList && n.classList.contains('pop'))) return false;
+        if (vk && $('micPop').classList.contains('open') && path.some(n => n.id === 'dock')) return false;
+        return true;
+    };
+    ['pointerdown', 'mousedown'].forEach(t => document.addEventListener(t, (e) => { if (outside(e)) { e.preventDefault(); e.stopPropagation(); } }, true));
+    document.addEventListener('click', (e) => { if (outside(e)) { e.preventDefault(); e.stopPropagation(); closePops(); } }, true);
+    document.addEventListener('contextmenu', (e) => { if (outside(e)) { e.preventDefault(); e.stopPropagation(); closePops(); } }, true);
+
+    // --- INIT ---
+    (function init() {
+        ['lpd_bul', 'lpd_newsmode', 'lpd_newscache', 'lpd_newscache2', 'lpd_newstab', 'lpd_bulver', 'lpd_chunks', 'lpd_rules', 'lpd_psync'].forEach(k => localStorage.removeItem(k));
+        saveSlots();
+        buildChunks();
+        renderKeys(); applyOpts(); applySpkCols(); initVoices(); renderVoiceCard();
+        renderSettings(); renderDelays(); renderWPM();
+        renderList(); renderSlots(); renderPP(); renderProgress(); setUp();
+        renderKeyRow();
+        setTimeout(() => syncPrompts(false), 0);
+        setTimeout(bgFresh, 1500);
+    })();
+</script>
+</body>
+</html>
