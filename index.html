@@ -187,6 +187,12 @@
         .vt:hover { border-color: #3a3a3a; }
         .vt.on { background: #1a1a1a; border-color: var(--ink); }
         .vt.on b { color: var(--ink); }
+        .vt.hid { background: #0f0f0f; border: 1px dashed #333; opacity: 0.55; }
+        .vt.hid b { color: #555; text-decoration: line-through; }
+        .veye { margin-left: 6px; height: 26px; padding: 0 8px; display: flex; align-items: center; gap: 5px; background: transparent; border: 1px solid #2a2a2a; border-radius: 6px; color: #6a6a6a; font: 700 11px 'Monaco', monospace; }
+        .veye svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+        .veye.on { background: #1f1f1f; border-color: #3a3a3a; color: #e5e5e5; }
+        .veye.on .slash { display: none; }
         .nmsg { padding: 14px; color: #777; font-size: 0.78rem; text-align: center; }
 
         /* ---- phrase panel ---- */
@@ -313,7 +319,7 @@
             <button class="vrow" data-k="female" style="--col:var(--c-female);--ink:var(--i-female)"><i class="vline"></i><span class="vlab">female</span><span class="vname"></span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
         </div>
         <div id="vgridWrap">
-            <div class="vp-head"><i class="vline"></i><span class="vlab"></span><div class="vtabs"><button class="vtab" data-g="female">Female</button><button class="vtab" data-g="male">Male</button><div class="vregs"><button class="vreg" data-r="in">IN</button><button class="vreg" data-r="world">WORLD</button></div></div><div class="vdots"></div></div>
+            <div class="vp-head"><i class="vline"></i><span class="vlab"></span><div class="vtabs"><button class="vtab" data-g="female">Female</button><button class="vtab" data-g="male">Male</button><div class="vregs"><button class="vreg" data-r="in">IN</button><button class="vreg" data-r="world">WORLD</button></div><button class="veye" id="vEye" aria-label="Show hidden voices"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line class="slash" x1="4" y1="20" x2="20" y2="4"/></svg><span id="vEyeN"></span></button></div><div class="vdots"></div></div>
             <div class="vgrid"></div>
         </div>
     </div>
@@ -494,7 +500,7 @@
     const SAMPLE = { studio: 'Studio voice. This is Akashvani News.', male: 'Male correspondent. Shailesh Menon, Akashvani News, Prague.', female: 'Female correspondent. Nitika Gupta, Akashvani News, Delhi.' };
     let voiceOf = Object.assign({ studio: localStorage.getItem('lpd_voice') || '', male: '', female: '' }, store.get('lpd_voices', {}));
     let spkCol = Object.assign({ studio: SPK_DOTS.studio[0], male: SPK_DOTS.male[0], female: SPK_DOTS.female[0] }, store.get('lpd_spkcol', {}));
-    let voiceList = [], vk = null, vtab = 'female', vreg = 'in';      // vreg: 'in' = Indian voices, 'world' = other English voices (no overlap)
+    let voiceList = [], vk = null, vtab = 'female', vreg = 'in', vShowHid = false, vHidden = store.get('lpd_vhidden', {});   // vHidden: voice name -> true (right-click a tile)      // vreg: 'in' = Indian voices, 'world' = other English voices (no overlap)
     const GENDER_F = 'Swara Tanishaa Dhwani Sapna Sobhana Aarohi Pallavi Shruti Gul Neerja Heera Zira Hazel Susan Catherine Linda Libby Maisie Sonia Ana Aria Ava Emma Jenny Michelle Natasha Clara Yan Emily Asilia Molly Ezinne Rosa Luna Leah Imani'.split(' ');
     const GENDER_M = 'Madhur Bashkar Niranjan Gagan Midhun Manohar Valluvar Mohan Salman Prabhat Ravi David Mark George Sean James Richard Ryan Thomas Andrew Brian Christopher Eric Guy Roger Steffan William Liam Sam Connor Chilemba Mitchell Abeo Wayne Luke Elimu'.split(' ');
     function genderOf(head, name) {
@@ -556,8 +562,10 @@
         w.querySelectorAll('.vtab').forEach(b => b.classList.toggle('on', b.dataset.g === vtab));
         w.querySelectorAll('.vreg').forEach(b => b.classList.toggle('on', b.dataset.r === vreg));
         const cur = voiceFor(vk);
+        const inList = voiceList.filter(o => (!o.g || o.g === vtab) && o.india === (vreg === 'in')), nHid = inList.filter(o => vHidden[o.name]).length;
+        $('vEye').classList.toggle('on', vShowHid); $('vEyeN').textContent = nHid || '';
         w.querySelector('.vgrid').innerHTML = voiceList.length
-            ? voiceList.filter(o => (!o.g || o.g === vtab) && o.india === (vreg === 'in')).map(o => `<button class="vt${o.name === cur ? ' on' : ''}" data-v="${esc(o.name)}"><b>${esc(o.head)}</b><span>${esc(o.region)}</span></button>`).join('')
+            ? inList.filter(o => vShowHid || !vHidden[o.name]).map(o => `<button class="vt${o.name === cur ? ' on' : ''}${vHidden[o.name] ? ' hid' : ''}" data-v="${esc(o.name)}"><b>${esc(o.head)}</b><span>${esc(o.region)}</span></button>`).join('')
             : '<div class="nmsg">No voices found</div>';
     }
     function pickSpeaker(k) {
@@ -576,15 +584,23 @@
     $('vgridWrap').addEventListener('click', (e) => {
         const g = e.target.closest('.vtab');
         if (g) { vtab = g.dataset.g; renderVoicePop(); return; }
+        if (e.target.closest('#vEye')) { vShowHid = !vShowHid; renderVoicePop(); fitPop(); return; }
         const r = e.target.closest('.vreg');
         if (r) { vreg = r.dataset.r; renderVoicePop(); fitPop(); return; }
         const d = e.target.closest('.vdot');
         if (d) { spkCol[vk] = d.dataset.c; store.set('lpd_spkcol', spkCol); applySpkCols(); renderVoicePop(); return; }
-        const t = e.target.closest('.vt'); if (!t) return;
+        const t = e.target.closest('.vt'); if (!t || t.classList.contains('hid')) return;
         voiceOf[vk] = t.dataset.v; store.set('lpd_voices', voiceOf);
         renderVoiceCard(); renderVoicePop();
         const c = chunks[Math.min(currentIdx, chunks.length - 1)];
         sayIn(c ? c.text : SAMPLE[vk], voiceOf[vk]);
+    });
+    // right-click a voice tile: hide it (or bring a hidden one back); the eye shows hidden tiles
+    $('vgridWrap').addEventListener('contextmenu', (e) => {
+        const t = e.target.closest('.vt'); if (!t) return;
+        e.preventDefault();
+        if (vHidden[t.dataset.v]) delete vHidden[t.dataset.v]; else vHidden[t.dataset.v] = true;
+        store.set('lpd_vhidden', vHidden); renderVoicePop(); fitPop();
     });
     // with a speaker open in the mic popup, a click on a phrase makes it the active phrase and reads it in its own voice
     function pickPhrase(idx) {

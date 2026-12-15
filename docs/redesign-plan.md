@@ -252,3 +252,4 @@ AIR's layout varies: some Morning bulletins write "TODAY'S NEWSPAPERS HEADLINES:
 - Toggle beside FEMALE / MALE: IN (Indian voices) and WORLD (other English voices). The two never overlap, like the gender tabs.
 - The panel opens on the tab and region where the speaker's chosen voice is.
 - Order inside IN: English (India) first, then the other languages; plain Neerja before Neerja (Preview).
+- Right-click a voice tile hides it (voices that misread short forms such as CEPA, skip words or translate); right-click again brings it back. Hidden voices leave the list; the eye button beside IN / WORLD (with the number hidden in the open list) shows them greyed, struck through and dashed, and they cannot be picked. Works in all four lists; saved in `lpd_vhidden`.
