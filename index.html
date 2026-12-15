@@ -4,7 +4,7 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2230%22%20height%3D%2230%22%20rx%3D%227%22%20fill%3D%22%23121212%22/%3E%3Crect%20x%3D%2213%22%20y%3D%223%22%20width%3D%226%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%23fbbf24%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2218%22%20r%3D%2210%22%20fill%3D%22none%22%20stroke%3D%22%23fbbf24%22%20stroke-width%3D%222.6%22/%3E%3Cpath%20d%3D%22M16%2018V12%22%20stroke%3D%22%23fafafa%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M16%2018l4%202%22%20stroke%3D%22%23ef4444%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Lexical Precision Dictator - V68</title>
+    <title>Lexical Precision Dictator - V69</title>
     <style>
         :root { --grey: #94a3b8; --accent: #3b82f6; --bg: #050505; --card: #121212; --text: #fafafa; --yellow: #fbbf24; --red: #ef4444; --green: #10b981; }
         body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 10px 0; box-sizing: border-box; }
@@ -315,8 +315,7 @@
     <div class="pop" id="micPop">
         <div class="vrows">
             <button class="vrow" data-k="studio" style="--col:var(--c-studio);--ink:var(--i-studio)"><i class="vline"></i><span class="vlab">studio</span><span class="vname"></span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
-            <button class="vrow" data-k="male" style="--col:var(--c-male);--ink:var(--i-male)"><i class="vline"></i><span class="vlab">male</span><span class="vname"></span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
-            <button class="vrow" data-k="female" style="--col:var(--c-female);--ink:var(--i-female)"><i class="vline"></i><span class="vlab">female</span><span class="vname"></span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <button class="vrow" data-k="reporter" style="--col:var(--c-reporter);--ink:var(--i-reporter)"><i class="vline"></i><span class="vlab">reporter</span><span class="vname"></span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
         </div>
         <div id="vgridWrap">
             <div class="vp-head"><i class="vline"></i><span class="vlab"></span><div class="vtabs"><button class="vtab" data-g="female">Female</button><button class="vtab" data-g="male">Male</button><div class="vregs"><button class="vreg" data-r="in">IN</button><button class="vreg" data-r="world">WORLD</button></div><button class="veye" id="vEye" aria-label="Show hidden voices"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line class="slash" x1="4" y1="20" x2="20" y2="4"/></svg><span id="vEyeN"></span></button></div><div class="vdots"></div></div>
@@ -495,11 +494,13 @@
     window.addEventListener('resize', refreshBar);
 
     // --- VOICES: studio, male, female (in the mic popup) ---
-    const SPK = ['studio', 'male', 'female'];
-    const SPK_DOTS = { studio: ['#737373', '#a3a3a3', 'none'], male: ['#0ea5e9', '#6366f1', '#14b8a6'], female: ['#ec4899', '#f472b6', '#fb7185'] };
-    const SAMPLE = { studio: 'Studio voice. This is Akashvani News.', male: 'Male correspondent. Shailesh Menon, Akashvani News, Prague.', female: 'Female correspondent. Nitika Gupta, Akashvani News, Delhi.' };
-    let voiceOf = Object.assign({ studio: localStorage.getItem('lpd_voice') || '', male: '', female: '' }, store.get('lpd_voices', {}));
-    let spkCol = Object.assign({ studio: SPK_DOTS.studio[0], male: SPK_DOTS.male[0], female: SPK_DOTS.female[0] }, store.get('lpd_spkcol', {}));
+    // two speakers: the newsreader and any correspondent (V68 had male and female correspondents; their saved voice and colour carry over)
+    const SPK = ['studio', 'reporter'];
+    const SPK_DOTS = { studio: ['#737373', '#a3a3a3', 'none'], reporter: ['#0ea5e9', '#6366f1', '#14b8a6'] };
+    const SAMPLE = { studio: 'Studio voice. This is Akashvani News.', reporter: 'Reporting from Prague: the correspondent voice of Akashvani News.' };
+    const savedV = store.get('lpd_voices', {}), savedC = store.get('lpd_spkcol', {});
+    let voiceOf = { studio: savedV.studio || localStorage.getItem('lpd_voice') || '', reporter: savedV.reporter || savedV.male || savedV.female || '' };
+    let spkCol = { studio: savedC.studio || SPK_DOTS.studio[0], reporter: savedC.reporter || (SPK_DOTS.reporter.includes(savedC.male) ? savedC.male : SPK_DOTS.reporter[0]) };
     let voiceList = [], vk = null, vtab = 'female', vreg = 'in', vShowHid = false, vHidden = store.get('lpd_vhidden', {});   // vHidden: voice name -> true (right-click a tile)      // vreg: 'in' = Indian voices, 'world' = other English voices (no overlap)
     const GENDER_F = 'Swara Tanishaa Dhwani Sapna Sobhana Aarohi Pallavi Shruti Gul Neerja Heera Zira Hazel Susan Catherine Linda Libby Maisie Sonia Ana Aria Ava Emma Jenny Michelle Natasha Clara Yan Emily Asilia Molly Ezinne Rosa Luna Leah Imani'.split(' ');
     const GENDER_M = 'Madhur Bashkar Niranjan Gagan Midhun Manohar Valluvar Mohan Salman Prabhat Ravi David Mark George Sean James Richard Ryan Thomas Andrew Brian Christopher Eric Guy Roger Steffan William Liam Sam Connor Chilemba Mitchell Abeo Wayne Luke Elimu'.split(' ');
@@ -539,9 +540,8 @@
         if (voiceList.some(o => o.name === voiceOf[k])) return voiceOf[k];
         const find = (re, not) => (voiceList.find(o => re.test(o.name) && o.name !== not) || {}).name;
         const first = voiceList.length ? voiceList[0].name : '';
-        if (k === 'male') return find(/Prabhat|Ravi|Ryan|Thomas|Guy|Andrew|Brian|David|Mark/i) || first;
         if (k === 'studio') return find(/Neerja|Heera/i) || find(/Sonia|Libby|Aria|Jenny|Emma|Zira/i) || first;
-        return find(/Sonia|Libby|Aria|Jenny|Emma|Neerja|Zira|Heera/i, voiceFor('studio')) || first;
+        return find(/Prabhat|Ravi|Ryan|Thomas|Guy|Andrew|Brian|David|Mark/i, voiceFor('studio')) || first;
     }
     function renderVoiceCard() {
         let missing = false;
@@ -570,7 +570,7 @@
     }
     function pickSpeaker(k) {
         vk = vk === k ? null : k;
-        if (vk) { const cur = voiceList.find(o => o.name === voiceFor(vk)); vtab = (cur && cur.g) || (vk === 'male' ? 'male' : 'female'); vreg = !cur || cur.india ? 'in' : 'world'; }   // open where the chosen voice is
+        if (vk) { const cur = voiceList.find(o => o.name === voiceFor(vk)); vtab = (cur && cur.g) || 'male'; vreg = !cur || cur.india ? 'in' : 'world'; }   // open where the chosen voice is
         renderVoiceCard(); renderVoicePop(); fitPop();
     }
     function sayIn(text, name) {
@@ -628,8 +628,8 @@
     let lastPlaySlot = null;
 
     // phrases = non-empty lines; a blank line starts the next news; every slot starts a news
-    // a [[STUDIO]] / [[MALE]] / [[FEMALE]] line sets the voice for the phrases after it; each news starts as studio
-    const MARK = /^\[\[\s*(STUDIO|MALE|FEMALE)\s*\]\]\s*/i;
+    // a [[STUDIO]] / [[REPORTER]] line sets the voice for the phrases after it; each news starts as studio. Older [[MALE]] / [[FEMALE]] lines count as reporter
+    const MARK = /^\[\[\s*(STUDIO|REPORTER|MALE|FEMALE)\s*\]\]\s*/i;
     function buildChunks() {
         chunks = []; newsStarts = []; ranges = {};
         slotOrder.forEach(k => {
@@ -639,7 +639,7 @@
                 let t = l.replace(/\s+/g, ' ').trim();
                 if (!t) { gap = true; spk = 'studio'; return; }
                 const m = MARK.exec(t);
-                if (m) { spk = m[1].toLowerCase(); t = t.slice(m[0].length); if (!t) return; }
+                if (m) { spk = /^studio$/i.test(m[1]) ? 'studio' : 'reporter'; t = t.slice(m[0].length); if (!t) return; }
                 if (gap) newsStarts.push(chunks.length);
                 gap = false; chunks.push({ text: t, spk, slot: k });
             });
@@ -946,9 +946,11 @@
     };
     function srcBody(t) {                                        // the source without headlines, unit numbers and News N: lines
         const i = t.indexOf('SCRIPT:\n'); if (i >= 0) t = t.slice(i + 8);
-        return t.split('\n').filter(l => !/^(\[\d+\]|News \d+:)/.test(l.trim())).join('\n');
+        const SIGN = /(^|[.!?]\s+)[^.!?]*[.!?]?\s*[”“"]\s*$/, SIGN_AIR = /(^|[.!?]\s+)[^.!?]*\b(Akashvani|RNU)\b[^.!?]*[.!?]?\s*$/i;
+        return t.split('\n').filter(l => !/^(\[\d+\]|News \d+:)/.test(l.trim()))
+            .map(l => SIGN.test(l.trim()) ? l.trim().replace(SIGN, '$1') : SIGN_AIR.test(l.trim()) ? l.trim().replace(SIGN_AIR, '$1') : l).join('\n');   // a report's last sentence (its sign-off) is not checked
     }
-    const pasteBody = t => t.split(/\r?\n/).map(l => l.replace(/\[\[\s*(STUDIO|MALE|FEMALE)\s*\]\]/gi, '').trim()).filter(l => !/^News \d+:/i.test(l)).join('\n');
+    const pasteBody = t => t.split(/\r?\n/).map(l => l.replace(/\[\[\s*(STUDIO|REPORTER|MALE|FEMALE)\s*\]\]/gi, '').trim()).filter(l => !/^News \d+:/i.test(l)).join('\n');
     function coverage(src, paste) {
         const s = bigrams(srcBody(src)); if (!s.n) return null;
         let hit = 0; s.m.forEach((c, b) => { hit += Math.min(c, paste.get(b) || 0); });

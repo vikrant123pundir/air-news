@@ -253,3 +253,10 @@ AIR's layout varies: some Morning bulletins write "TODAY'S NEWSPAPERS HEADLINES:
 - The panel opens on the tab and region where the speaker's chosen voice is.
 - Order inside IN: English (India) first, then the other languages; plain Neerja before Neerja (Preview).
 - Right-click a voice tile hides it (voices that misread short forms such as CEPA, skip words or translate); right-click again brings it back. Hidden voices leave the list; the eye button beside IN / WORLD (with the number hidden in the open list) shows them greyed, struck through and dashed, and they cannot be picked. Works in all four lists; saved in `lpd_vhidden`.
+
+## 18. Two speakers: studio and reporter; datelines (15 Dec, V69)
+
+- V68 saved first: `versions/index-v68.html`, `versions/prompt-bulletins-v68.txt`, `versions/prompt-categories-v68.txt`.
+- Speakers are STUDIO and REPORTER (was studio, male, female). The voice panel has two rows; FEMALE / MALE stay only as tabs for browsing voices. The reporter takes the saved male voice and colour (else the female voice). Old pastes with [[MALE]] or [[FEMALE]] are read as reporter.
+- Bulletin prompt: rule 7 marks every correspondent [[REPORTER]] (no gender guessing). Rule 6: the correspondent's sign-off (names, "Akashvani News", "RNU") is removed and its place opens the report as "Reporting from <place>:" before the opening “. Lead-ins such as "More from our correspondent:" stay. Rule 8 allows for the moved sign-offs.
+- Paste check: a report's last sentence (ending in a closing quote, or naming Akashvani or RNU) is not checked, so dropped sign-offs do not raise "some text is missing".
